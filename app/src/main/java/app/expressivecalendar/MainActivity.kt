@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import app.expressivecalendar.notify.ReminderNotifications
 import app.expressivecalendar.ui.CalendarApp
 import app.expressivecalendar.ui.CalendarViewModel
+import app.expressivecalendar.widget.WidgetKit
 
 class MainActivity : ComponentActivity() {
     private val vm: CalendarViewModel by viewModels()
@@ -24,8 +25,14 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
-    /** A tapped reminder notification opens its event. */
+    /** A tapped reminder notification or widget event opens that event; a widget day opens Day view. */
     private fun handleIntent(intent: Intent?) {
+        val day = intent?.getLongExtra(WidgetKit.EXTRA_OPEN_DAY, Long.MIN_VALUE) ?: Long.MIN_VALUE
+        if (day != Long.MIN_VALUE) {
+            vm.openDay(java.time.LocalDate.ofEpochDay(day))
+            intent!!.removeExtra(WidgetKit.EXTRA_OPEN_DAY)
+            return
+        }
         val id = intent?.getLongExtra(ReminderNotifications.EXTRA_EVENT_ID, -1L) ?: -1L
         if (id < 0) return
         vm.openEvent(

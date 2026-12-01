@@ -66,9 +66,11 @@ import app.expressivecalendar.data.EventInstance
 import app.expressivecalendar.data.Holiday
 import app.expressivecalendar.ui.screens.AgendaScreen
 import app.expressivecalendar.ui.screens.DayScreen
+import app.expressivecalendar.ui.screens.DayWeekToggle
 import app.expressivecalendar.ui.screens.MonthScreen
 import app.expressivecalendar.ui.screens.PermissionScreen
 import app.expressivecalendar.ui.screens.SettingsScreen
+import app.expressivecalendar.ui.screens.WeekScreen
 import app.expressivecalendar.ui.sheets.EventDetailSheet
 import app.expressivecalendar.ui.sheets.EventEditorSheet
 import app.expressivecalendar.ui.sheets.HolidayDetailSheet
@@ -140,8 +142,10 @@ private fun MainShell(vm: CalendarViewModel) {
     val holidayStatus by vm.holidayStatus.collectAsStateWithLifecycle()
     val notificationsAllowed by vm.notificationsAllowed.collectAsStateWithLifecycle()
     val pendingOpen by vm.pendingOpen.collectAsStateWithLifecycle()
+    val pendingView by vm.pendingView.collectAsStateWithLifecycle()
 
-    var tab by rememberSaveable { mutableStateOf(Tab.of(settings.defaultView)) }
+    // A widget tap that cold-starts the app asks for a view before this is first composed.
+    var tab by rememberSaveable { mutableStateOf(Tab.of(vm.pendingView.value ?: settings.defaultView)) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var detail by remember { mutableStateOf<EventInstance?>(null) }
     var holidayDetail by remember { mutableStateOf<Holiday?>(null) }
@@ -186,6 +190,14 @@ private fun MainShell(vm: CalendarViewModel) {
         }
     }
 
+    // Tapping a day on a widget jumps straight to that day.
+    LaunchedEffect(pendingView) {
+        val v = pendingView ?: return@LaunchedEffect
+        showSettings = false
+        tab = Tab.of(v)
+        vm.consumePendingView()
+    }
+
     // Tapping a reminder notification opens that occurrence once it has loaded.
     LaunchedEffect(pendingOpen, events) {
         val (id, begin) = pendingOpen ?: return@LaunchedEffect
@@ -204,6 +216,10 @@ private fun MainShell(vm: CalendarViewModel) {
     BackHandler(enabled = !showSettings && tab != Tab.of(settings.defaultView)) { tab = Tab.of(settings.defaultView) }
 
     fun newEvent(draft: EventDraft) { editing = draft }
+
+    // Week lives inside the Day tab behind a Day | Week switch, so the dock stays at three.
+    val dockTabs = Tab.entries - Tab.WEEK
+    val dockSelected = if (tab == Tab.WEEK) Tab.DAY else tab
 
     AnimatedContent(
         targetState = showSettings,
@@ -251,8 +267,12 @@ private fun MainShell(vm: CalendarViewModel) {
                     targetState = tab,
                     transitionSpec = {
                         val forward = targetState.ordinal > initialState.ordinal
-                        slideInHorizontally { w -> if (forward) w else -w } + fadeIn() togetherWith
-                            slideOutHorizontally { w -> if (forward) -w else w } + fadeOut()
+                        if (setOf(initialState, targetState) == setOf(Tab.DAY, Tab.WEEK)) {
+                            fadeIn(tween(220)) + scaleIn(initialScale = .96f) togetherWith fadeOut(tween(160))
+                        } else {
+                            slideInHorizontally { w -> if (forward) w else -w } + fadeIn() togetherWith
+                                slideOutHorizontally { w -> if (forward) -w else w } + fadeOut()
+                        }
                     },
                     label = "tab",
                 ) { current ->
@@ -287,6 +307,18 @@ private fun MainShell(vm: CalendarViewModel) {
                             onNewEvent = { newEvent(newDraftFor(LocalDate.now(), settings.defaultReminderMinutes)) },
                             contentPadding = bottomInset,
                         )
+                        Tab.WEEK -> WeekScreen(
+                            selected = selected,
+                            weekStart = settings.weekStart,
+                            events = events,
+                            holidays = holidays,
+                            onSelect = vm::select,
+                            onOpenDay = { vm.select(it); tab = Tab.DAY },
+                            onEventClick = { detail = it },
+                            onHolidayClick = { holidayDetail = it },
+                            onNewEventAt = { newEvent(newDraftFor(it.toLocalDate(), settings.defaultReminderMinutes, it.toLocalTime())) },
+                            contentPadding = PaddingValues(top = 48.dp, bottom = DOCK_RESERVE + WindowInsets.navigationBars.asPaddingValuesBottom()),
+                        )
                         Tab.DAY -> DayScreen(
                             selected = selected,
                             weekStart = settings.weekStart,
@@ -303,13 +335,16 @@ private fun MainShell(vm: CalendarViewModel) {
 
                 TopActions(
                     showToday = selected != LocalDate.now(),
+                    dayWeek = if (tab == Tab.DAY || tab == Tab.WEEK) tab == Tab.WEEK else null,
+                    onDayWeek = { week -> tab = if (week) Tab.WEEK else Tab.DAY },
                     onToday = vm::goToToday,
                     onSettings = { showSettings = true },
                 )
             }
 
             CalendarDock(
-                selected = tab,
+                tabs = dockTabs,
+                selected = dockSelected,
                 onSelect = { tab = it },
                 onAdd = {
                     val base = if (tab == Tab.AGENDA) LocalDate.now() else selected
@@ -370,7 +405,13 @@ private fun MainShell(vm: CalendarViewModel) {
 }
 
 @Composable
-private fun TopActions(showToday: Boolean, onToday: () -> Unit, onSettings: () -> Unit) {
+private fun TopActions(
+    showToday: Boolean,
+    dayWeek: Boolean?,
+    onDayWeek: (Boolean) -> Unit,
+    onToday: () -> Unit,
+    onSettings: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -395,6 +436,13 @@ private fun TopActions(showToday: Boolean, onToday: () -> Unit, onSettings: () -
             }
         }
         Spacer(Modifier.weight(1f))
+        AnimatedVisibility(
+            dayWeek != null,
+            enter = scaleIn(spring(dampingRatio = .6f, stiffness = 500f)) + fadeIn(),
+            exit = scaleOut() + fadeOut(),
+        ) {
+            DayWeekToggle(isWeek = dayWeek == true, onChange = onDayWeek, modifier = Modifier.padding(end = 8.dp))
+        }
         Box(
             Modifier.size(48.dp).clip(CircleShape).elasticClickable(onClick = onSettings),
             contentAlignment = Alignment.Center,

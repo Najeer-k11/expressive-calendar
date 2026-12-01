@@ -1,6 +1,35 @@
 package app.expressivecalendar.ui.screens
 
 import android.net.Uri
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CalendarViewDay
+import androidx.compose.material.icons.outlined.CalendarViewWeek
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.rounded.BrightnessAuto
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.vector.ImageVector
+import app.expressivecalendar.ui.luminousElasticClickable
+import kotlinx.coroutines.launch
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -40,7 +69,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -53,20 +81,14 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -102,15 +124,12 @@ import app.expressivecalendar.data.WeekStart
 import app.expressivecalendar.data.countryName
 import app.expressivecalendar.data.flagEmoji
 import app.expressivecalendar.data.reminderLabel
-import app.expressivecalendar.ui.ChoicePickerDialog
 import app.expressivecalendar.ui.elasticClickable
 import app.expressivecalendar.ui.theme.Palette
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
-
-private enum class SettingsPicker { REMINDER, CALENDARS, ABOUT }
 
 /**
  * Settings, laid out around a live preview: the mini month at the top re-renders with the chosen
@@ -163,18 +182,20 @@ fun SettingsScreen(
                 onCreateLocalCalendar = onCreateLocalCalendar,
                 onBack = { page = SettingsPage.HOME },
             )
+            SettingsPage.WIDGETS -> WidgetsScreen(onBack = { page = SettingsPage.HOME })
             SettingsPage.HOME -> SettingsHome(
                 settings, calendars, holidayStatus, notificationsOn, otherReminderApp,
                 onNotificationsChange, onChange, onRefreshHolidays,
                 onOpenCountries = { page = SettingsPage.COUNTRIES },
                 onOpenBackup = { page = SettingsPage.BACKUP },
+                onOpenWidgets = { page = SettingsPage.WIDGETS },
                 onBack = onBack,
             )
         }
     }
 }
 
-private enum class SettingsPage { HOME, COUNTRIES, BACKUP }
+private enum class SettingsPage { HOME, COUNTRIES, BACKUP, WIDGETS }
 
 @Composable
 private fun SettingsHome(
@@ -188,9 +209,9 @@ private fun SettingsHome(
     onRefreshHolidays: () -> Unit,
     onOpenCountries: () -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenWidgets: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var picker by remember { mutableStateOf<SettingsPicker?>(null) }
     val dark = when (settings.theme.darkMode) {
         DarkMode.SYSTEM -> isSystemInDarkTheme()
         DarkMode.LIGHT -> false
@@ -233,31 +254,51 @@ private fun SettingsHome(
 
             Spacer(Modifier.height(20.dp))
             Label("Mode")
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                DarkMode.entries.forEachIndexed { i, mode ->
-                    SegmentedButton(
-                        selected = settings.theme.darkMode == mode,
-                        onClick = { onChange { it.copy(theme = it.theme.copy(darkMode = mode)) } },
-                        shape = SegmentedButtonDefaults.itemShape(i, DarkMode.entries.size),
-                    ) { Text(if (mode == DarkMode.SYSTEM) "Auto" else mode.label) }
-                }
-            }
+            ConnectedChoice(
+                options = DarkMode.entries,
+                value = settings.theme.darkMode,
+                label = { if (it == DarkMode.SYSTEM) "Auto" else it.label },
+                icon = {
+                    when (it) {
+                        DarkMode.SYSTEM -> Icons.Rounded.BrightnessAuto
+                        DarkMode.LIGHT -> Icons.Rounded.LightMode
+                        DarkMode.DARK -> Icons.Rounded.DarkMode
+                    }
+                },
+            ) { mode -> onChange { it.copy(theme = it.theme.copy(darkMode = mode)) } }
             ToggleLine("Pure black", "True black surfaces in dark mode", settings.theme.amoledBlack) { v ->
                 onChange { it.copy(theme = it.theme.copy(amoledBlack = v)) }
             }
 
             Section("Calendar")
             Label("Week starts on")
-            ChipLine(WeekStart.entries, settings.weekStart, { if (it == WeekStart.SYSTEM) "Auto" else it.label.take(3) }) { v ->
-                onChange { it.copy(weekStart = v) }
-            }
-            Spacer(Modifier.height(8.dp))
+            ConnectedChoice(
+                options = WeekStart.entries,
+                value = settings.weekStart,
+                label = { if (it == WeekStart.SYSTEM) "Auto" else it.label.take(3) },
+            ) { v -> onChange { it.copy(weekStart = v) } }
+            Spacer(Modifier.height(18.dp))
             Label("Opens on")
-            ChipLine(CalendarView.entries, settings.defaultView, { it.label }) { v -> onChange { it.copy(defaultView = v) } }
+            ConnectedChoice(
+                options = CalendarView.entries,
+                value = settings.defaultView,
+                label = { it.label },
+                icon = {
+                    when (it) {
+                        CalendarView.MONTH -> Icons.Outlined.CalendarMonth
+                        CalendarView.AGENDA -> Icons.Outlined.ViewAgenda
+                        CalendarView.WEEK -> Icons.Outlined.CalendarViewWeek
+                        CalendarView.DAY -> Icons.Outlined.CalendarViewDay
+                    }
+                },
+            ) { v -> onChange { it.copy(defaultView = v) } }
             ToggleLine("Week numbers", "ISO weeks beside the month", settings.showWeekNumbers) { v ->
                 onChange { it.copy(showWeekNumbers = v) }
             }
-            ValueLine("Default reminder", reminderLabel(settings.defaultReminderMinutes)) { picker = SettingsPicker.REMINDER }
+
+            Spacer(Modifier.height(8.dp))
+            LabelWithValue("Default reminder", reminderLabel(settings.defaultReminderMinutes))
+            ReminderStrip(settings.defaultReminderMinutes) { v -> onChange { it.copy(defaultReminderMinutes = v) } }
             ToggleLine(
                 "Reminder notifications",
                 when {
@@ -270,8 +311,13 @@ private fun SettingsHome(
                 notificationsOn,
                 onNotificationsChange,
             )
+
+            Spacer(Modifier.height(8.dp))
             val shown = calendars.count { it.id !in settings.hiddenCalendarIds }
-            ValueLine("Calendars", "$shown of ${calendars.size}") { picker = SettingsPicker.CALENDARS }
+            LabelWithValue("Calendars", "$shown of ${calendars.size} shown")
+            CalendarChips(calendars, settings.hiddenCalendarIds) { id, show ->
+                onChange { s -> s.copy(hiddenCalendarIds = if (show) s.hiddenCalendarIds - id else s.hiddenCalendarIds + id) }
+            }
 
             Section("Holidays")
             ToggleLine(
@@ -293,69 +339,27 @@ private fun SettingsHome(
                             ?: "${settings.effectiveCountries.size} countries",
                         onClick = onOpenCountries,
                     )
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable(onClick = onRefreshHolidays)
-                            .padding(vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Refresh holidays", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text(
-                                holidayStatus ?: "Downloaded once a month, kept for offline use",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Icon(Icons.Rounded.Refresh, null, tint = MaterialTheme.colorScheme.primary)
-                    }
+                    HolidayRefreshLine(
+                        status = holidayStatus,
+                        automatic = settings.holidayCountries.isEmpty(),
+                        onRefresh = onRefreshHolidays,
+                        onChooseCountries = onOpenCountries,
+                        onUseDeviceRegion = { onChange { it.copy(holidayCountries = emptySet()) } },
+                    )
                 }
             }
+
+            Section("Home screen")
+            ValueLine("Widgets", "4 available", onClick = onOpenWidgets)
 
             Section("Backup")
             ValueLine("Import & export", ".ics file", onClick = onOpenBackup)
 
-            Spacer(Modifier.height(28.dp))
-            Text(
-                "Expressive Calendar ${BuildConfig.VERSION_NAME}  ·  About & credits",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { picker = SettingsPicker.ABOUT }
-                    .padding(vertical = 12.dp),
-            )
+            Section("About")
+            AboutBlock()
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(24.dp))
         }
-    }
-
-    when (picker) {
-        SettingsPicker.REMINDER -> ChoicePickerDialog("Default reminder", settings.defaultReminderMinutes, REMINDER_CHOICES, ::reminderLabel, { picker = null }) { v ->
-            onChange { it.copy(defaultReminderMinutes = v) }; picker = null
-        }
-        SettingsPicker.CALENDARS -> CalendarsDialog(calendars, settings.hiddenCalendarIds, { picker = null }) { id, show ->
-            onChange { s -> s.copy(hiddenCalendarIds = if (show) s.hiddenCalendarIds - id else s.hiddenCalendarIds + id) }
-        }
-        SettingsPicker.ABOUT -> AlertDialog(
-            onDismissRequest = { picker = null },
-            title = { Text("Expressive Calendar") },
-            text = {
-                Text(
-                    "A Material 3 Expressive calendar. Events are read from and saved to the calendars " +
-                        "on your phone, so they sync with your accounts.\n\n" +
-                        "Holidays: Nager.Date (date.nager.at), with Google public holiday calendars as a fallback.\n\n" +
-                        "Visual design system adapted from Expressive Clock by Samuel Beckman, itself based on " +
-                        "Material Clock by Rayane Bouafia (MIT). Google Sans Flex is licensed under the SIL OFL 1.1.",
-                )
-            },
-            confirmButton = { TextButton(onClick = { picker = null }) { Text("Close") } },
-        )
-        null -> Unit
     }
 }
 
@@ -383,19 +387,206 @@ private fun Label(text: String) {
 }
 
 @Composable
-private fun <T> ChipLine(options: List<T>, value: T, label: (T) -> String, onSelect: (T) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { option ->
-            val on = option == value
-            FilterChip(
-                selected = on,
-                onClick = { onSelect(option) },
-                label = { Text(label(option)) },
-                leadingIcon = if (on) {
-                    { Icon(Icons.Rounded.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
-                } else null,
-                shape = CircleShape,
+private fun LabelWithValue(label: String, value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Label(label)
+        Spacer(Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 8.dp))
+    }
+}
+
+/**
+ * A connected button group: one choice out of a few. The checked button morphs from the group's
+ * squarer inner corners to a full pill, which is the M3 Expressive selection moment.
+ */
+@Composable
+private fun <T> ConnectedChoice(
+    options: List<T>,
+    value: T,
+    label: (T) -> String,
+    icon: ((T) -> ImageVector)? = null,
+    onSelect: (T) -> Unit,
+) {
+    // With four or more options there's only room for the icon on the chosen one.
+    val iconOnlyWhenChecked = options.size > 3
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        options.forEachIndexed { i, option ->
+            val checked = option == value
+            ToggleButton(
+                checked = checked,
+                onCheckedChange = { onSelect(option) },
+                modifier = Modifier
+                    .weight(if (checked && iconOnlyWhenChecked && icon != null) 1.35f else 1f)
+                    .height(52.dp)
+                    .semantics { role = Role.RadioButton },
+                shapes = when (i) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+                contentPadding = PaddingValues(horizontal = 6.dp),
+            ) {
+                if (icon != null && (checked || !iconOnlyWhenChecked)) {
+                    Icon(icon(option), null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(label(option), style = MaterialTheme.typography.labelLargeEmphasized, maxLines = 1)
+            }
+        }
+    }
+}
+
+private fun shortReminder(minutes: Int): String = when {
+    minutes < 0 -> "None"
+    minutes == 0 -> "At start"
+    minutes < 60 -> "$minutes min"
+    minutes < 1440 -> "${minutes / 60} hr"
+    minutes == 1440 -> "1 day"
+    minutes == 10080 -> "1 week"
+    else -> "${minutes / 1440} days"
+}
+
+/** Reminder presets as a scrolling strip of toggle buttons; opens scrolled to the current one. */
+@Composable
+private fun ReminderStrip(value: Int, onSelect: (Int) -> Unit) {
+    val start = (REMINDER_CHOICES.indexOf(value) - 1).coerceAtLeast(0)
+    LazyRow(
+        state = rememberLazyListState(initialFirstVisibleItemIndex = start),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        items(REMINDER_CHOICES) { m ->
+            val checked = m == value
+            ToggleButton(
+                checked = checked,
+                onCheckedChange = { onSelect(m) },
+                modifier = Modifier.height(44.dp),
+                // Pills throughout; the press squashes them slightly for the expressive bounce.
+                shapes = ToggleButtonShapes(CircleShape, RoundedCornerShape(14.dp), CircleShape),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+            ) {
+                if (checked) {
+                    Icon(
+                        if (m < 0) Icons.Rounded.NotificationsOff else Icons.Rounded.NotificationsActive,
+                        null,
+                        Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(shortReminder(m), style = MaterialTheme.typography.labelLargeEmphasized)
+            }
+        }
+    }
+}
+
+/** Every calendar on the phone as a chip in its own colour; tap to show or hide it. */
+@Composable
+private fun CalendarChips(calendars: List<DeviceCalendar>, hidden: Set<Long>, onToggle: (Long, Boolean) -> Unit) {
+    if (calendars.isEmpty()) {
+        Text(
+            "No calendars on this phone yet. Add an account in system settings, or create one when you add your first event.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    // Account headings only help when an account holds several calendars.
+    val byAccount = calendars.groupBy { it.account.ifBlank { "Phone" } }
+        .let { groups -> if (groups.size > 1 && groups.values.any { it.size > 1 }) groups else mapOf("" to calendars) }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        byAccount.forEach { (account, list) ->
+            if (account.isNotEmpty()) {
+                Text(account, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                list.forEach { c ->
+                    val shown = c.id !in hidden
+                    val accent = Color(c.color)
+                    FilterChip(
+                        selected = shown,
+                        onClick = { onToggle(c.id, !shown) },
+                        label = { Text(c.name, style = MaterialTheme.typography.labelLargeEmphasized) },
+                        leadingIcon = {
+                            Box(
+                                Modifier.size(20.dp).clip(if (shown) MaterialShapes.Cookie4Sided.toShape() else CircleShape)
+                                    .background(if (shown) accent else accent.copy(alpha = .35f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                if (shown) Icon(Icons.Rounded.Check, null, Modifier.size(14.dp), tint = Color.White)
+                            }
+                        },
+                        shape = CircleShape,
+                        modifier = Modifier.height(40.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Refresh is the main action; the arrow half opens the related country options. */
+@Composable
+private fun HolidayRefreshLine(
+    status: String?,
+    automatic: Boolean,
+    onRefresh: () -> Unit,
+    onChooseCountries: () -> Unit,
+    onUseDeviceRegion: () -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    val spin = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("Holiday data", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                status ?: "Downloaded once a month, kept for offline use",
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (status != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        Spacer(Modifier.width(12.dp))
+        Box {
+            SplitButtonLayout(
+                leadingButton = {
+                    SplitButtonDefaults.TonalLeadingButton(onClick = {
+                        onRefresh()
+                        scope.launch { spin.snapTo(0f); spin.animateTo(360f, spring(dampingRatio = .6f, stiffness = 120f)) }
+                    }) {
+                        Icon(
+                            Icons.Rounded.Refresh, null,
+                            Modifier.size(SplitButtonDefaults.LeadingIconSize).graphicsLayer { rotationZ = spin.value },
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Refresh", style = MaterialTheme.typography.labelLargeEmphasized)
+                    }
+                },
+                trailingButton = {
+                    val turn by animateFloatAsState(if (menu) 180f else 0f, spring(dampingRatio = .6f), label = "menuArrow")
+                    SplitButtonDefaults.TonalTrailingButton(checked = menu, onCheckedChange = { menu = it }) {
+                        Icon(
+                            Icons.Rounded.KeyboardArrowDown, "Holiday options",
+                            Modifier.size(SplitButtonDefaults.TrailingIconSize).graphicsLayer { rotationZ = turn },
+                        )
+                    }
+                },
+            )
+            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(20.dp)) {
+                DropdownMenuItem(
+                    text = { Text("Choose countries") },
+                    leadingIcon = { Icon(Icons.Outlined.Public, null) },
+                    onClick = { menu = false; onChooseCountries() },
+                )
+                DropdownMenuItem(
+                    text = { Text(if (automatic) "Using device region" else "Use device region") },
+                    leadingIcon = { Icon(Icons.Outlined.MyLocation, null) },
+                    enabled = !automatic,
+                    onClick = { menu = false; onUseDeviceRegion() },
+                )
+            }
         }
     }
 }
@@ -405,8 +596,8 @@ private fun ToggleLine(title: String, subtitle: String?, checked: Boolean, onCha
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(role = Role.Switch) { onChange(!checked) }
+            .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) { onChange(!checked) }
+            .semantics(mergeDescendants = true) { role = Role.Switch }
             .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -417,7 +608,17 @@ private fun ToggleLine(title: String, subtitle: String?, checked: Boolean, onCha
             }
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            thumbContent = {
+                Icon(
+                    if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
+                    null,
+                    Modifier.size(SwitchDefaults.IconSize),
+                )
+            },
+        )
     }
 }
 
@@ -426,14 +627,56 @@ private fun ValueLine(title: String, value: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp, onClick = onClick)
             .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+private val RowShape = RoundedCornerShape(20.dp)
+
+/** Version line that unfolds into the credits in place, instead of a dialog. */
+@Composable
+private fun AboutBlock() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val turn by animateFloatAsState(if (open) 90f else 0f, spring(dampingRatio = .6f), label = "aboutArrow")
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) { open = !open }
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(40.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(20.dp), tint = cs.onPrimaryContainer)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Expressive Calendar", style = MaterialTheme.typography.titleMedium, color = cs.onSurface)
+            Text("Version ${BuildConfig.VERSION_NAME} · credits", style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = cs.primary, modifier = Modifier.graphicsLayer { rotationZ = turn })
+    }
+    AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        Text(
+            "A Material 3 Expressive calendar. Events are read from and saved to the calendars " +
+                "on your phone, so they sync with your accounts.\n\n" +
+                "Holidays: Nager.Date (date.nager.at), with Google public holiday calendars as a fallback.\n\n" +
+                "Visual design system adapted from Expressive Clock by Samuel Beckman, itself based on " +
+                "Material Clock by Rayane Bouafia (MIT). Google Sans Flex is licensed under the SIL OFL 1.1.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = cs.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(cs.surfaceContainer)
+                .padding(18.dp),
+        )
     }
 }
 
@@ -584,52 +827,3 @@ private fun ShapeSwatch(name: String, color: Color, ring: Color, shape: Shape, s
         if (selected) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(22.dp))
     }
 }
-
-@Composable
-private fun CalendarsDialog(
-    calendars: List<DeviceCalendar>,
-    hidden: Set<Long>,
-    onDismiss: () -> Unit,
-    onToggle: (Long, Boolean) -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Calendars") },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
-        text = {
-            if (calendars.isEmpty()) {
-                Text("No calendars on this phone yet. Add an account in system settings, or create one when you add your first event.")
-            } else {
-                LazyColumn(Modifier.heightIn(max = 460.dp)) {
-                    calendars.groupBy { it.account }.forEach { (account, list) ->
-                        item(key = "a_$account") {
-                            Text(
-                                account.ifBlank { "Phone" },
-                                style = MaterialTheme.typography.labelLargeEmphasized,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(start = 8.dp, top = 12.dp, bottom = 4.dp),
-                            )
-                        }
-                        items(list, key = { it.id }) { c ->
-                            val shown = c.id !in hidden
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .clickable { onToggle(c.id, !shown) }
-                                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Checkbox(checked = shown, onCheckedChange = { onToggle(c.id, it) })
-                                Box(Modifier.size(14.dp).clip(CircleShape).background(Color(c.color)))
-                                Spacer(Modifier.width(12.dp))
-                                Text(c.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
-                }
-            }
-        },
-    )
-}
-

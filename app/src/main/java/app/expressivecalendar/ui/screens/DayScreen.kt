@@ -176,13 +176,13 @@ private fun WeekStrip(
                 holiday -> cs.onTertiaryContainer
                 else -> cs.onSurface
             }
-            // Selected chip grows taller and rounder, like the expressive day chips on alarms.
-            val radius by animateDpAsState(if (isSel) 26.dp else 16.dp, spring(dampingRatio = .55f, stiffness = 500f), label = "r")
+            // Every chip is a pill; the selected one springs taller.
+            val chipHeight by animateDpAsState(if (isSel) 72.dp else 64.dp, spring(dampingRatio = .55f, stiffness = 500f), label = "h")
             Column(
                 Modifier
                     .weight(1f)
-                    .height(if (isSel) 72.dp else 64.dp)
-                    .clip(RoundedCornerShape(radius))
+                    .height(chipHeight)
+                    .clip(RoundedCornerShape(percent = 50))
                     .background(bg)
                     .elasticClickable { onSelect(d) }
                     .padding(vertical = 8.dp),
@@ -368,7 +368,7 @@ private fun TimelineEvent(e: EventInstance, h24: Boolean, modifier: Modifier, on
 }
 
 /** Greedy column assignment for overlapping events. Returns (event, lane, laneCountInCluster). */
-private fun layoutLanes(events: List<EventInstance>, day: LocalDate): List<Triple<EventInstance, Int, Int>> {
+internal fun layoutLanes(events: List<EventInstance>, day: LocalDate): List<Triple<EventInstance, Int, Int>> {
     fun s(e: EventInstance) = if (e.start.toLocalDate() < day) day.atStartOfDay() else e.start
     fun en(e: EventInstance) = maxOf(if (e.end.toLocalDate() > day) day.plusDays(1).atStartOfDay() else e.end, s(e).plusMinutes(20))
     val sorted = events.sortedWith(compareBy({ s(it) }, { en(it) }))

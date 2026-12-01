@@ -11,6 +11,7 @@ import app.expressivecalendar.data.CalendarRepository
 import app.expressivecalendar.data.IcsEvent
 import app.expressivecalendar.data.ImportResult
 import app.expressivecalendar.data.CalendarSettings
+import app.expressivecalendar.data.CalendarView
 import app.expressivecalendar.data.Country
 import app.expressivecalendar.data.DeviceCalendar
 import app.expressivecalendar.data.EventDraft
@@ -21,7 +22,7 @@ import app.expressivecalendar.data.SettingsStore
 import app.expressivecalendar.data.countryName
 import app.expressivecalendar.data.mergeHolidays
 import app.expressivecalendar.notify.ReminderNotifications
-import app.expressivecalendar.widget.MonthWidgetProvider
+import app.expressivecalendar.widget.WidgetKit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -175,6 +176,19 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         _pendingOpen.value = null
     }
 
+    /** A tab to switch to, from tapping a day on a widget. */
+    private val _pendingView = MutableStateFlow<CalendarView?>(null)
+    val pendingView = _pendingView.asStateFlow()
+
+    fun openDay(date: LocalDate) {
+        select(date)
+        _pendingView.value = CalendarView.DAY
+    }
+
+    fun consumePendingView() {
+        _pendingView.value = null
+    }
+
     fun select(date: LocalDate) {
         _selectedDate.value = date
         _visibleMonth.value = YearMonth.from(date)
@@ -208,14 +222,14 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
             val r = runCatching { calendarsRepo.save(draft) }
             r.exceptionOrNull()?.let { android.util.Log.e("ExpressiveCalendar", "save failed", it) }
             onDone(r)
-            MonthWidgetProvider.refresh(getApplication())
+            WidgetKit.refreshAll(getApplication())
         }
     }
 
     fun deleteEvent(eventId: Long) {
         viewModelScope.launch {
             runCatching { calendarsRepo.delete(eventId) }
-            MonthWidgetProvider.refresh(getApplication())
+            WidgetKit.refreshAll(getApplication())
         }
     }
 
@@ -230,7 +244,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun importIcs(events: List<IcsEvent>, calendarId: Long): Result<ImportResult> =
         runCatching { backup.import(events, calendarId) }
             .onFailure { android.util.Log.e("ExpressiveCalendar", "import failed", it) }
-            .also { MonthWidgetProvider.refresh(getApplication()) }
+            .also { WidgetKit.refreshAll(getApplication()) }
 
     fun createLocalCalendar() {
         viewModelScope.launch {

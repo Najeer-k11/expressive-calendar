@@ -8,7 +8,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -70,12 +69,12 @@ class MonthWidgetProvider : AppWidgetProvider() {
                     ids.forEach { id ->
                         val opts = manager.getAppWidgetOptions(id)
                         val wDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceAtLeast(180)
-                        val hDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 250).coerceAtLeast(180)
-                        val bmp = draw(context, data, dp(context, wDp), dp(context, hDp))
+                        val hDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180).coerceAtLeast(110)
                         val views = RemoteViews(context.packageName, R.layout.widget_month).apply {
-                            setImageViewBitmap(R.id.month_image, bmp)
+                            setImageViewBitmap(R.id.month_image, draw(context, data, dp(context, wDp), dp(context, hDp), dark = false))
+                            setImageViewBitmap(R.id.month_image_night, draw(context, data, dp(context, wDp), dp(context, hDp), dark = true))
                             setOnClickPendingIntent(
-                                R.id.month_image,
+                                R.id.widget_root,
                                 PendingIntent.getActivity(
                                     context, 0, Intent(context, MainActivity::class.java),
                                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -122,8 +121,7 @@ class MonthWidgetProvider : AppWidgetProvider() {
         )
     }
 
-    private fun draw(context: Context, d: Data, w: Int, h: Int): Bitmap {
-        val dark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    private fun draw(context: Context, d: Data, w: Int, h: Int, dark: Boolean): Bitmap {
         val c = Colors.resolve(context, dark)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
@@ -157,17 +155,20 @@ class MonthWidgetProvider : AppWidgetProvider() {
         }
 
         val gridTop = top + paint.textSize * 1.8f
-        val cellH = (h - gridTop - pad) / 6f
         val first = d.month.atDay(1)
         val lead = (first.dayOfWeek.value - d.firstDay.value + 7) % 7
+        // Only the weeks this month touches (4–6 rows), not a fixed six-week grid.
+        val rows = (lead + d.month.lengthOfMonth() + 6) / 7
+        val cellH = (h - gridTop - pad) / rows
         val start = first.minusDays(lead.toLong())
         val today = LocalDate.now()
         val numSize = min(cellW, cellH) * .40f
-        for (i in 0 until 42) {
+        for (i in 0 until rows * 7) {
             val day = start.plusDays(i.toLong())
             val cx = pad + cellW * (i % 7) + cellW / 2
             val cy = gridTop + cellH * (i / 7) + cellH / 2
-            val inMonth = day.month == d.month.month
+            // Days from the neighbouring months stay blank.
+            if (day.month != d.month.month) continue
             val r = min(cellW, cellH) * .44f
             if (day in d.publicHolidays) {
                 paint.color = c.tertiaryContainer
@@ -184,7 +185,7 @@ class MonthWidgetProvider : AppWidgetProvider() {
                 day in d.publicHolidays -> c.onTertiaryContainer
                 else -> c.onSurface
             }
-            paint.alpha = if (inMonth) 255 else 90
+            paint.alpha = 255
             val s = day.dayOfMonth.toString()
             canvas.drawText(s, cx - paint.measureText(s) / 2, cy + numSize * .35f, paint)
             val dots = listOfNotNull(
@@ -192,7 +193,7 @@ class MonthWidgetProvider : AppWidgetProvider() {
                 if (day in d.observances && day !in d.publicHolidays) c.tertiary else null,
             )
             dots.forEachIndexed { k, col ->
-                paint.color = col; paint.alpha = if (inMonth) 255 else 90
+                paint.color = col; paint.alpha = 255
                 val dx = (k - (dots.size - 1) / 2f) * numSize * .4f
                 canvas.drawCircle(cx + dx, cy + numSize * .78f, numSize * .1f, paint)
             }

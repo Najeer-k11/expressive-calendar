@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CalendarViewDay
+import androidx.compose.material.icons.outlined.CalendarViewWeek
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.Icon
@@ -47,6 +48,7 @@ import app.expressivecalendar.data.CalendarView
 enum class Tab(val label: String, val icon: ImageVector, val view: CalendarView) {
     MONTH("Month", Icons.Outlined.CalendarMonth, CalendarView.MONTH),
     AGENDA("Agenda", Icons.Outlined.ViewAgenda, CalendarView.AGENDA),
+    WEEK("Week", Icons.Outlined.CalendarViewWeek, CalendarView.WEEK),
     DAY("Day", Icons.Outlined.CalendarViewDay, CalendarView.DAY);
 
     companion object {
@@ -60,6 +62,7 @@ enum class Tab(val label: String, val icon: ImageVector, val view: CalendarView)
  */
 @Composable
 fun CalendarDock(
+    tabs: List<Tab>,
     selected: Tab,
     onSelect: (Tab) -> Unit,
     onAdd: () -> Unit,
@@ -78,14 +81,13 @@ fun CalendarDock(
     ) {
         Box(
             modifier = Modifier
-                .width(DOCK_WIDTH)
+                .width(DOCK_ITEM_WIDTH * tabs.size)
                 .height(DOCK_HEIGHT)
                 .luminousElasticClickable(shape = dockShape, maxStretchPercent = 0.06f, maxTranslateDp = 1.8.dp)
                 .glass(dockShape, dockTint, .88f, shadowElevation = 18.dp)
                 .blueGlow(dockShape),
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
-                val tabs = Tab.entries
                 val itemWidth = maxWidth / tabs.size
                 val indicatorSize = 50.dp
                 val selectedOffset by animateDpAsState(
@@ -150,6 +152,7 @@ private fun RowScope.DockItem(tab: Tab, selected: Boolean, iconColor: Color, onC
                 rotation.animateTo(-6f, tween(65)); rotation.animateTo(6f, tween(85))
                 rotation.animateTo(-3f, tween(65)); rotation.animateTo(0f, tween(65))
             }
+            Tab.WEEK -> rotation.animateTo(180f, tween(380))
             Tab.DAY -> rotation.animateTo(180f, tween(320))
         }
         rotation.snapTo(0f)
@@ -175,7 +178,7 @@ private fun RowScope.DockItem(tab: Tab, selected: Boolean, iconColor: Color, onC
                 .graphicsLayer {
                     scaleX = selectedScale
                     scaleY = selectedScale
-                    if (tab == Tab.MONTH) rotationY = rotation.value else rotationZ = rotation.value
+                    if (tab == Tab.MONTH || tab == Tab.WEEK) rotationY = rotation.value else rotationZ = rotation.value
                     cameraDistance = 18f * density
                 },
         )
@@ -183,5 +186,5 @@ private fun RowScope.DockItem(tab: Tab, selected: Boolean, iconColor: Color, onC
 }
 
 val DOCK_HEIGHT = 72.dp
-private val DOCK_WIDTH = 204.dp
+private val DOCK_ITEM_WIDTH = 68.dp
 private val FAB_GAP = 10.dp
