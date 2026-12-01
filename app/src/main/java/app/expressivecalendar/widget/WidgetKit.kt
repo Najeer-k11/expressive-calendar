@@ -67,11 +67,16 @@ internal object WidgetKit {
 
     class Fonts(val bold: Typeface, val medium: Typeface, val regular: Typeface)
 
-    fun fonts(ctx: Context): Fonts {
+    fun fonts(ctx: Context): Fonts = Fonts(
+        typeface(ctx, 650, Typeface.BOLD),
+        typeface(ctx, 550, Typeface.NORMAL),
+        typeface(ctx, 430, Typeface.NORMAL)
+    )
+
+    /** The app font at [weight] (API 28+), or the nearest [fallbackStyle] on older Android. */
+    fun typeface(ctx: Context, weight: Int, fallbackStyle: Int): Typeface {
         val font = runCatching { ResourcesCompat.getFont(ctx, R.font.google_sans_flex) }.getOrNull() ?: Typeface.DEFAULT
-        fun w(weight: Int, fallback: Int) =
-            if (Build.VERSION.SDK_INT >= 28) Typeface.create(font, weight, false) else Typeface.create(font, fallback)
-        return Fonts(w(650, Typeface.BOLD), w(550, Typeface.NORMAL), w(430, Typeface.NORMAL))
+        return if (Build.VERSION.SDK_INT >= 28) Typeface.create(font, weight, false) else Typeface.create(font, fallbackStyle)
     }
 
     fun isDark(ctx: Context) = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
@@ -85,6 +90,7 @@ internal object WidgetKit {
         val onPrimary: Int,
         val primaryContainer: Int,
         val onPrimaryContainer: Int,
+        val tertiary: Int,
         val tertiaryContainer: Int,
         val onTertiaryContainer: Int
     )
@@ -99,7 +105,7 @@ internal object WidgetKit {
                     c(android.R.color.system_neutral1_100), c(android.R.color.system_neutral2_200),
                     c(android.R.color.system_accent1_200), c(android.R.color.system_accent1_800),
                     c(android.R.color.system_accent1_700), c(android.R.color.system_accent1_100),
-                    c(android.R.color.system_accent3_700), c(android.R.color.system_accent3_100)
+                    c(android.R.color.system_accent3_200), c(android.R.color.system_accent3_700), c(android.R.color.system_accent3_100)
                 )
             } else {
                 Colors(
@@ -107,7 +113,7 @@ internal object WidgetKit {
                     c(android.R.color.system_neutral1_900), c(android.R.color.system_neutral2_700),
                     c(android.R.color.system_accent1_600), c(android.R.color.system_accent1_0),
                     c(android.R.color.system_accent1_100), c(android.R.color.system_accent1_900),
-                    c(android.R.color.system_accent3_100), c(android.R.color.system_accent3_900)
+                    c(android.R.color.system_accent3_600), c(android.R.color.system_accent3_100), c(android.R.color.system_accent3_900)
                 )
             }
         }
@@ -115,13 +121,13 @@ internal object WidgetKit {
             Colors(
                 0xFF0E1415.toInt(), 0xFF252B2C.toInt(), 0xFFDEE3E5.toInt(), 0xFFBFC8CA.toInt(),
                 0xFF4FD8EB.toInt(), 0xFF00363D.toInt(), 0xFF004F58.toInt(), 0xFF97F0FF.toInt(),
-                0xFF374A45.toInt(), 0xFFD1E8E1.toInt()
+                0xFFB5CCC5.toInt(), 0xFF374A45.toInt(), 0xFFD1E8E1.toInt()
             )
         } else {
             Colors(
                 0xFFF5FAFB.toInt(), 0xFFE3E9EA.toInt(), 0xFF171D1E.toInt(), 0xFF3F484A.toInt(),
                 0xFF006874.toInt(), 0xFFFFFFFF.toInt(), 0xFF97F0FF.toInt(), 0xFF001F24.toInt(),
-                0xFFD1E8E1.toInt(), 0xFF0C1F1B.toInt()
+                0xFF4F635D.toInt(), 0xFFD1E8E1.toInt(), 0xFF0C1F1B.toInt()
             )
         }
     }

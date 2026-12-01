@@ -1,94 +1,43 @@
 package app.expressivecalendar.widget
 
 import android.Manifest
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetProvider
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.os.Build
-import android.os.Bundle
-import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
-import app.expressivecalendar.MainActivity
 import app.expressivecalendar.R
 import app.expressivecalendar.data.calendar.CalendarRepository
 import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.holidays.HolidayRepository
 import app.expressivecalendar.data.settings.SettingsStore
+import app.expressivecalendar.widget.WidgetKit.setThemedBitmap
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.min
-import kotlin.math.sin
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * A month-at-a-glance widget. Drawn to a bitmap rather than built from 42 RemoteViews cells, the
  * same approach Expressive Clock takes for its dial: it is the only way to get the cookie-shaped
  * "today" marker and the app's own font on a home screen.
  */
-class MonthWidgetProvider : AppWidgetProvider() {
+internal class MonthWidgetProvider : AsyncWidgetProvider() {
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context, ids)
-
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) =
-        render(context, intArrayOf(id))
-
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        if (intent.action == Intent.ACTION_DATE_CHANGED || intent.action == Intent.ACTION_TIMEZONE_CHANGED) refresh(context)
-    }
-
-    private fun render(context: Context, ids: IntArray) {
-        val pending = goAsync()
-        scope.launch {
-            try {
-                withTimeoutOrNull(8_000) {
-                    val manager = AppWidgetManager.getInstance(context)
-                    val data = load(context)
-                    ids.forEach { id ->
-                        val opts = manager.getAppWidgetOptions(id)
-                        val wDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceAtLeast(180)
-                        val hDp = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 180).coerceAtLeast(110)
-                        val views = RemoteViews(context.packageName, R.layout.widget_month).apply {
-                            setImageViewBitmap(R.id.month_image, draw(context, data, dp(context, wDp), dp(context, hDp), dark = false))
-                            setImageViewBitmap(R.id.month_image_night, draw(context, data, dp(context, wDp), dp(context, hDp), dark = true))
-                            setOnClickPendingIntent(
-                                R.id.widget_root,
-                                PendingIntent.getActivity(
-                                    context,
-                                    0,
-                                    Intent(context, MainActivity::class.java),
-                                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-                                )
-                            )
-                        }
-                        manager.updateAppWidget(id, views)
-                    }
-                }
-            } finally {
-                pending.finish()
-            }
+    override suspend fun build(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
+        val data = load(context)
+        val (w, h) = WidgetKit.sizePx(context, manager.getAppWidgetOptions(id), defW = 250, defH = 180, minW = 180, minH = 110)
+        return RemoteViews(context.packageName, R.layout.widget_month).apply {
+            setThemedBitmap(R.id.month_image, R.id.month_image_night) { dark -> draw(context, data, w, h, dark) }
+            setOnClickPendingIntent(R.id.widget_root, WidgetKit.openApp(context))
         }
     }
 
@@ -136,20 +85,19 @@ class MonthWidgetProvider : AppWidgetProvider() {
     }
 
     private fun draw(context: Context, d: Data, w: Int, h: Int, dark: Boolean): Bitmap {
-        val c = Colors.resolve(context, dark)
+        val c = WidgetKit.colors(context, dark)
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        val font = runCatching { ResourcesCompat.getFont(context, R.font.google_sans_flex) }.getOrNull() ?: Typeface.DEFAULT
-        val bold = if (Build.VERSION.SDK_INT >= 28) Typeface.create(font, 600, false) else Typeface.create(font, Typeface.BOLD)
-        val regular = if (Build.VERSION.SDK_INT >= 28) Typeface.create(font, 450, false) else font
+        val bold = WidgetKit.typeface(context, 600, Typeface.BOLD)
+        val regular = WidgetKit.typeface(context, 450, Typeface.NORMAL)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
         // Card
-        val radius = dp(context, 28).toFloat()
+        val radius = WidgetKit.dp(context, 28f)
         paint.color = c.surface
         canvas.drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), radius, radius, paint)
 
-        val pad = dp(context, 14).toFloat()
+        val pad = WidgetKit.dp(context, 14f)
         val titleSize = min(w, h) * .10f
         paint.typeface = bold
         paint.textSize = titleSize
@@ -200,7 +148,7 @@ class MonthWidgetProvider : AppWidgetProvider() {
             }
             if (day == today) {
                 paint.color = c.primary
-                canvas.drawPath(cookie(cx, cy, r, 9), paint)
+                canvas.drawPath(WidgetKit.cookie(cx, cy, r, 9), paint)
             }
             paint.typeface = if (day == today) bold else regular
             paint.textSize = numSize
@@ -225,103 +173,5 @@ class MonthWidgetProvider : AppWidgetProvider() {
             paint.alpha = 255
         }
         return bmp
-    }
-
-    /** Material's "cookie": a circle with n gentle scallops. */
-    private fun cookie(cx: Float, cy: Float, r: Float, n: Int): Path {
-        val p = Path()
-        val steps = n * 24
-        for (i in 0..steps) {
-            val a = 2 * PI * i / steps
-            val rad = r * (0.92f + 0.08f * cos(n * a).toFloat())
-            val x = cx + rad * cos(a - PI / 2).toFloat()
-            val y = cy + rad * sin(a - PI / 2).toFloat()
-            if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
-        }
-        p.close()
-        return p
-    }
-
-    private class Colors(
-        val surface: Int,
-        val onSurface: Int,
-        val onSurfaceVariant: Int,
-        val primary: Int,
-        val onPrimary: Int,
-        val tertiary: Int,
-        val tertiaryContainer: Int,
-        val onTertiaryContainer: Int
-    ) {
-        companion object {
-            fun resolve(ctx: Context, dark: Boolean): Colors {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    fun col(id: Int) = ctx.getColor(id)
-                    return if (dark) {
-                        Colors(
-                            col(android.R.color.system_neutral1_900),
-                            col(android.R.color.system_neutral1_100),
-                            col(android.R.color.system_neutral2_200),
-                            col(android.R.color.system_accent1_200),
-                            col(android.R.color.system_accent1_800),
-                            col(android.R.color.system_accent3_200),
-                            col(android.R.color.system_accent3_700),
-                            col(android.R.color.system_accent3_100)
-                        )
-                    } else {
-                        Colors(
-                            col(android.R.color.system_neutral1_10),
-                            col(android.R.color.system_neutral1_900),
-                            col(android.R.color.system_neutral2_700),
-                            col(android.R.color.system_accent1_600),
-                            col(android.R.color.system_accent1_0),
-                            col(android.R.color.system_accent3_600),
-                            col(android.R.color.system_accent3_100),
-                            col(android.R.color.system_accent3_900)
-                        )
-                    }
-                }
-                return if (dark) {
-                    Colors(
-                        0xFF0E1415.toInt(),
-                        0xFFDEE3E5.toInt(),
-                        0xFFBFC8CA.toInt(),
-                        0xFF4FD8EB.toInt(),
-                        0xFF00363D.toInt(),
-                        0xFFB5CCC5.toInt(),
-                        0xFF374A45.toInt(),
-                        0xFFD1E8E1.toInt()
-                    )
-                } else {
-                    Colors(
-                        0xFFF5FAFB.toInt(),
-                        0xFF171D1E.toInt(),
-                        0xFF3F484A.toInt(),
-                        0xFF006874.toInt(),
-                        0xFFFFFFFF.toInt(),
-                        0xFF4F635D.toInt(),
-                        0xFFD1E8E1.toInt(),
-                        0xFF0C1F1B.toInt()
-                    )
-                }
-            }
-        }
-    }
-
-    companion object {
-        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-
-        private fun dp(ctx: Context, v: Int): Int =
-            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), ctx.resources.displayMetrics).toInt()
-
-        fun refresh(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, MonthWidgetProvider::class.java))
-            if (ids.isEmpty()) return
-            context.sendBroadcast(
-                Intent(context, MonthWidgetProvider::class.java)
-                    .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-            )
-        }
     }
 }
