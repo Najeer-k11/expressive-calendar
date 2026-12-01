@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.theme
+package app.expressivecalendar.ui.designsystem.theme
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme

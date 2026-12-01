@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.sheets
+package app.expressivecalendar.ui.event
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,18 +45,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.data.DeviceCalendar
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
-import app.expressivecalendar.data.HolidayKind
-import app.expressivecalendar.data.countryName
-import app.expressivecalendar.data.flagEmoji
+import app.expressivecalendar.data.calendar.DeviceCalendar
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.data.holidays.HolidayKind
+import app.expressivecalendar.data.holidays.countryName
+import app.expressivecalendar.data.holidays.flagEmoji
 import app.expressivecalendar.ui.SettingIcon
 import app.expressivecalendar.ui.SheetHeaderButton
+import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 import app.expressivecalendar.ui.formatLongDate
 import app.expressivecalendar.ui.formatRange
 import app.expressivecalendar.ui.is24h
-import app.expressivecalendar.ui.luminousElasticClickable
 
 val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
 

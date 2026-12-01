@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.screens
+package app.expressivecalendar.ui.settings
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider

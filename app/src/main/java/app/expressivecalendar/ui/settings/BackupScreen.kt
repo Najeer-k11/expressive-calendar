@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.screens
+package app.expressivecalendar.ui.settings
 
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -62,12 +62,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.data.DeviceCalendar
-import app.expressivecalendar.data.IcsEvent
-import app.expressivecalendar.data.ImportResult
-import app.expressivecalendar.ui.luminousElasticClickable
-import kotlinx.coroutines.launch
+import app.expressivecalendar.data.backup.IcsEvent
+import app.expressivecalendar.data.backup.ImportResult
+import app.expressivecalendar.data.calendar.DeviceCalendar
+import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 private val TileShape = RoundedCornerShape(24.dp)
 

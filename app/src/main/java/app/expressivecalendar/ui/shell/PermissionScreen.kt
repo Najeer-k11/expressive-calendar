@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.screens
+package app.expressivecalendar.ui.shell
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -34,7 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.ui.luminousElasticClickable
+import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 
 @Composable
 fun PermissionScreen(permanentlyDenied: Boolean, onRequest: () -> Unit, onOpenSettings: () -> Unit) {

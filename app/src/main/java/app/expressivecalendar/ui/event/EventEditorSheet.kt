@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.sheets
+package app.expressivecalendar.ui.event
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
@@ -60,15 +60,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.data.DeviceCalendar
-import app.expressivecalendar.data.EventDraft
-import app.expressivecalendar.data.REMINDER_CHOICES
-import app.expressivecalendar.data.Repeat
-import app.expressivecalendar.data.reminderLabel
+import app.expressivecalendar.data.calendar.DeviceCalendar
+import app.expressivecalendar.data.calendar.EventDraft
+import app.expressivecalendar.data.calendar.Repeat
+import app.expressivecalendar.data.settings.REMINDER_CHOICES
+import app.expressivecalendar.data.settings.reminderLabel
 import app.expressivecalendar.ui.ChoicePickerDialog
 import app.expressivecalendar.ui.SettingIcon
 import app.expressivecalendar.ui.SheetHeaderButton
-import app.expressivecalendar.ui.elasticClickable
+import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.formatShortDate
 import app.expressivecalendar.ui.formatTime
 import app.expressivecalendar.ui.is24h

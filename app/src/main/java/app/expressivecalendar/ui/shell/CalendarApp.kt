@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui
+package app.expressivecalendar.ui.shell
 
 import android.Manifest
 import android.app.Activity
@@ -61,23 +61,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.expressivecalendar.data.EventDraft
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
-import app.expressivecalendar.ui.screens.AgendaScreen
-import app.expressivecalendar.ui.screens.DayScreen
-import app.expressivecalendar.ui.screens.DayWeekToggle
-import app.expressivecalendar.ui.screens.MonthScreen
-import app.expressivecalendar.ui.screens.PermissionScreen
-import app.expressivecalendar.ui.screens.SettingsScreen
-import app.expressivecalendar.ui.screens.WeekScreen
-import app.expressivecalendar.ui.sheets.EventDetailSheet
-import app.expressivecalendar.ui.sheets.EventEditorSheet
-import app.expressivecalendar.ui.sheets.HolidayDetailSheet
-import app.expressivecalendar.ui.sheets.newDraftFor
-import app.expressivecalendar.ui.theme.CalendarTheme
-import kotlinx.coroutines.launch
+import app.expressivecalendar.data.calendar.EventDraft
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.ui.CalendarViewModel
+import app.expressivecalendar.ui.calendar.agenda.AgendaScreen
+import app.expressivecalendar.ui.calendar.day.DayScreen
+import app.expressivecalendar.ui.calendar.month.MonthScreen
+import app.expressivecalendar.ui.calendar.week.DayWeekToggle
+import app.expressivecalendar.ui.calendar.week.WeekScreen
+import app.expressivecalendar.ui.designsystem.elasticClickable
+import app.expressivecalendar.ui.designsystem.luminousElasticClickable
+import app.expressivecalendar.ui.designsystem.theme.CalendarTheme
+import app.expressivecalendar.ui.event.EventDetailSheet
+import app.expressivecalendar.ui.event.EventEditorSheet
+import app.expressivecalendar.ui.event.HolidayDetailSheet
+import app.expressivecalendar.ui.event.newDraftFor
+import app.expressivecalendar.ui.settings.SettingsScreen
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 private val DOCK_CLEARANCE = 20.dp
 private val DOCK_RESERVE = DOCK_HEIGHT + DOCK_CLEARANCE + 12.dp

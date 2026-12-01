@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.screens
+package app.expressivecalendar.ui.calendar.week
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -59,16 +59,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
-import app.expressivecalendar.data.HolidayKind
-import app.expressivecalendar.data.WeekStart
-import app.expressivecalendar.ui.elasticClickable
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.data.holidays.HolidayKind
+import app.expressivecalendar.data.settings.WeekStart
+import app.expressivecalendar.ui.calendar.day.layoutLanes
+import app.expressivecalendar.ui.calendar.month.RoundNavButton
+import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.formatTime
 import app.expressivecalendar.ui.is24h
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -76,6 +75,9 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 private const val WEEK_PAGES = 4000
 private const val WEEK_BASE = WEEK_PAGES / 2

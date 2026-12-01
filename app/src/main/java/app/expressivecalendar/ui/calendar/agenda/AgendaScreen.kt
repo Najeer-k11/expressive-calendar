@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.screens
+package app.expressivecalendar.ui.calendar.agenda
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,12 +27,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Holiday
 import app.expressivecalendar.ui.EmptyDayCard
 import app.expressivecalendar.ui.EventTile
 import app.expressivecalendar.ui.HolidayTile
-import app.expressivecalendar.ui.elasticClickable
+import app.expressivecalendar.ui.designsystem.elasticClickable
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle

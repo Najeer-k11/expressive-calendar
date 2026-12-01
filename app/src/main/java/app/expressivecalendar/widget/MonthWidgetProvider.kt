@@ -22,16 +22,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import app.expressivecalendar.MainActivity
 import app.expressivecalendar.R
-import app.expressivecalendar.data.CalendarRepository
-import app.expressivecalendar.data.HolidayKind
-import app.expressivecalendar.data.HolidayRepository
-import app.expressivecalendar.data.SettingsStore
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
+import app.expressivecalendar.data.calendar.CalendarRepository
+import app.expressivecalendar.data.holidays.HolidayKind
+import app.expressivecalendar.data.holidays.HolidayRepository
+import app.expressivecalendar.data.settings.SettingsStore
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -41,6 +35,12 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * A month-at-a-glance widget. Drawn to a bitmap rather than built from 42 RemoteViews cells, the

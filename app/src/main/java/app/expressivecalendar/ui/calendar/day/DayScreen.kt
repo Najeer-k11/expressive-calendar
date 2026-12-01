@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.screens
+package app.expressivecalendar.ui.calendar.day
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -6,6 +6,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -47,21 +48,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
-import app.expressivecalendar.data.HolidayKind
-import app.expressivecalendar.data.WeekStart
-import app.expressivecalendar.ui.elasticClickable
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.data.holidays.HolidayKind
+import app.expressivecalendar.data.settings.WeekStart
+import app.expressivecalendar.ui.calendar.month.RoundNavButton
+import app.expressivecalendar.ui.designsystem.elasticClickable
+import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 import app.expressivecalendar.ui.formatTime
 import app.expressivecalendar.ui.is24h
-import app.expressivecalendar.ui.luminousElasticClickable
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -69,6 +67,9 @@ import java.time.YearMonth
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 private const val DAY_PAGES = 20000
 private const val DAY_BASE = DAY_PAGES / 2

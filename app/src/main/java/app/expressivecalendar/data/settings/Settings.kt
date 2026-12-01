@@ -1,4 +1,4 @@
-package app.expressivecalendar.data
+package app.expressivecalendar.data.settings
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -9,12 +9,13 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import app.expressivecalendar.ui.theme.Palette
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import app.expressivecalendar.data.holidays.countryName
+import app.expressivecalendar.ui.designsystem.theme.Palette
 import java.time.DayOfWeek
 import java.time.temporal.WeekFields
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Every preference the app has, in one tree. */
 data class CalendarSettings(

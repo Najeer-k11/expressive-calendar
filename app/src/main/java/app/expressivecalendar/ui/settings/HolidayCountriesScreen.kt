@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.screens
+package app.expressivecalendar.ui.settings
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -65,11 +65,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.expressivecalendar.data.Country
-import app.expressivecalendar.data.countryName
-import app.expressivecalendar.data.flagEmoji
-import app.expressivecalendar.ui.elasticClickable
-import app.expressivecalendar.ui.luminousElasticClickable
+import app.expressivecalendar.data.holidays.Country
+import app.expressivecalendar.data.holidays.countryName
+import app.expressivecalendar.data.holidays.flagEmoji
+import app.expressivecalendar.ui.designsystem.elasticClickable
+import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 import java.util.Locale
 import kotlinx.coroutines.launch
 

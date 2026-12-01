@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui
+package app.expressivecalendar.ui.shell
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -43,7 +43,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.data.CalendarView
+import app.expressivecalendar.data.settings.CalendarView
+import app.expressivecalendar.ui.designsystem.blueGlow
+import app.expressivecalendar.ui.designsystem.glass
+import app.expressivecalendar.ui.designsystem.luminousElasticClickable
+import app.expressivecalendar.ui.isAppDark
 
 enum class Tab(val label: String, val icon: ImageVector, val view: CalendarView) {
     MONTH("Month", Icons.Outlined.CalendarMonth, CalendarView.MONTH),

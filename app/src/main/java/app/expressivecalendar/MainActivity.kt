@@ -6,8 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import app.expressivecalendar.notify.ReminderNotifications
-import app.expressivecalendar.ui.CalendarApp
 import app.expressivecalendar.ui.CalendarViewModel
+import app.expressivecalendar.ui.shell.CalendarApp
 import app.expressivecalendar.widget.WidgetKit
 
 class MainActivity : ComponentActivity() {

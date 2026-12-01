@@ -6,23 +6,25 @@ import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import app.expressivecalendar.data.CalendarBackup
-import app.expressivecalendar.data.CalendarRepository
-import app.expressivecalendar.data.IcsEvent
-import app.expressivecalendar.data.ImportResult
-import app.expressivecalendar.data.CalendarSettings
-import app.expressivecalendar.data.CalendarView
-import app.expressivecalendar.data.Country
-import app.expressivecalendar.data.DeviceCalendar
-import app.expressivecalendar.data.EventDraft
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
-import app.expressivecalendar.data.HolidayRepository
-import app.expressivecalendar.data.SettingsStore
-import app.expressivecalendar.data.countryName
-import app.expressivecalendar.data.mergeHolidays
+import app.expressivecalendar.data.backup.CalendarBackup
+import app.expressivecalendar.data.backup.IcsEvent
+import app.expressivecalendar.data.backup.ImportResult
+import app.expressivecalendar.data.calendar.CalendarRepository
+import app.expressivecalendar.data.calendar.DeviceCalendar
+import app.expressivecalendar.data.calendar.EventDraft
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Country
+import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.data.holidays.HolidayRepository
+import app.expressivecalendar.data.holidays.countryName
+import app.expressivecalendar.data.holidays.mergeHolidays
+import app.expressivecalendar.data.settings.CalendarSettings
+import app.expressivecalendar.data.settings.CalendarView
+import app.expressivecalendar.data.settings.SettingsStore
 import app.expressivecalendar.notify.ReminderNotifications
 import app.expressivecalendar.widget.WidgetKit
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -39,8 +41,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.YearMonth
 
 /** The date range currently worth having in memory. */
 private data class Window(val from: LocalDate, val toExclusive: LocalDate)

@@ -11,14 +11,14 @@ import android.net.Uri
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import app.expressivecalendar.R
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Holiday
 import app.expressivecalendar.widget.WidgetKit.ellipsize
 import app.expressivecalendar.widget.WidgetKit.setThemedBitmap
-import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.runBlocking
 
 /**
  * A scrolling agenda for the next two weeks, grouped by day. Rows are bitmaps so they keep the

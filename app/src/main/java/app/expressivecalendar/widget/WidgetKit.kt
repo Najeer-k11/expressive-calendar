@@ -21,19 +21,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import app.expressivecalendar.MainActivity
 import app.expressivecalendar.R
-import app.expressivecalendar.data.CalendarRepository
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
-import app.expressivecalendar.data.HolidayKind
-import app.expressivecalendar.data.HolidayRepository
-import app.expressivecalendar.data.SettingsStore
+import app.expressivecalendar.data.calendar.CalendarRepository
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.data.holidays.HolidayKind
+import app.expressivecalendar.data.holidays.HolidayRepository
+import app.expressivecalendar.data.settings.SettingsStore
 import app.expressivecalendar.notify.ReminderNotifications
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -42,6 +36,12 @@ import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Shared pieces for the bitmap-drawn widgets: colours, the app font, expressive shapes, data

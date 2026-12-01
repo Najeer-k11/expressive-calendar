@@ -8,7 +8,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.widget.RemoteViews
 import app.expressivecalendar.R
-import app.expressivecalendar.data.EventInstance
+import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.widget.WidgetKit.ellipsize
 import app.expressivecalendar.widget.WidgetKit.firstFitting
 import app.expressivecalendar.widget.WidgetKit.setThemedBitmap

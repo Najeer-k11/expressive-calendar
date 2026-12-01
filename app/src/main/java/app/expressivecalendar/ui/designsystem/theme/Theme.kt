@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.theme
+package app.expressivecalendar.ui.designsystem.theme
 
 import android.graphics.Color as AndroidColor
 import android.os.Build
@@ -20,8 +20,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
-import app.expressivecalendar.data.DarkMode
-import app.expressivecalendar.data.ThemeSettings
+import app.expressivecalendar.data.settings.DarkMode
+import app.expressivecalendar.data.settings.ThemeSettings
 
 /**
  * The theme root.

@@ -1,4 +1,4 @@
-package app.expressivecalendar.ui.screens
+package app.expressivecalendar.ui.calendar.month
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -57,24 +57,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
-import app.expressivecalendar.data.HolidayKind
-import app.expressivecalendar.data.WeekStart
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.data.holidays.HolidayKind
+import app.expressivecalendar.data.settings.WeekStart
 import app.expressivecalendar.ui.EmptyDayCard
 import app.expressivecalendar.ui.EventTile
 import app.expressivecalendar.ui.HolidayTile
-import app.expressivecalendar.ui.elasticClickable
+import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.formatLongDate
+import app.expressivecalendar.ui.isAppDark
 import app.expressivecalendar.ui.relativeDayLabel
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 private const val PAGE_COUNT = 2400
 private const val BASE_PAGE = PAGE_COUNT / 2
