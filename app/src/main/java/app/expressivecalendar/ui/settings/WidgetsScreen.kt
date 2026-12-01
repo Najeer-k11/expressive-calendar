@@ -72,14 +72,38 @@ private class WidgetOffer(
     val name: String,
     val size: String,
     val description: String,
-    @DrawableRes val preview: Int,
+    @DrawableRes val preview: Int
 )
 
 private val OFFERS = listOf(
-    WidgetOffer(UpNextWidgetProvider::class.java, "Up next", "2 × 2", "Today's date and your next few events. Tap to open the next one.", R.drawable.preview_up),
-    WidgetOffer(WeekWidgetProvider::class.java, "Week", "4 × 2", "This week as day pills with event dots, and today's events underneath. Tap a day to open it.", R.drawable.preview_week),
-    WidgetOffer(AgendaWidgetProvider::class.java, "Agenda", "4 × 3", "A scrolling list of the next two weeks, grouped by day. Tap any event to open it.", R.drawable.preview_agenda),
-    WidgetOffer(MonthWidgetProvider::class.java, "Month", "4 × 2", "This month at a glance, with holidays and a dot on every day that has events.", R.drawable.preview_month),
+    WidgetOffer(
+        UpNextWidgetProvider::class.java,
+        "Up next",
+        "2 × 2",
+        "Today's date and your next few events. Tap to open the next one.",
+        R.drawable.preview_up
+    ),
+    WidgetOffer(
+        WeekWidgetProvider::class.java,
+        "Week",
+        "4 × 2",
+        "This week as day pills with event dots, and today's events underneath. Tap a day to open it.",
+        R.drawable.preview_week
+    ),
+    WidgetOffer(
+        AgendaWidgetProvider::class.java,
+        "Agenda",
+        "4 × 3",
+        "A scrolling list of the next two weeks, grouped by day. Tap any event to open it.",
+        R.drawable.preview_agenda
+    ),
+    WidgetOffer(
+        MonthWidgetProvider::class.java,
+        "Month",
+        "4 × 2",
+        "This month at a glance, with holidays and a dot on every day that has events.",
+        R.drawable.preview_month
+    )
 )
 
 private fun placedCount(ctx: Context, provider: Class<*>): Int =
@@ -103,13 +127,13 @@ fun WidgetsScreen(onBack: () -> Unit) {
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         Row(
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 "Widgets",
                 style = MaterialTheme.typography.displaySmallEmphasized,
                 color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onBack) {
                 Icon(Icons.Rounded.Check, "Done", tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -118,14 +142,17 @@ fun WidgetsScreen(onBack: () -> Unit) {
 
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                if (canPin) "Put your calendar on the home screen. They follow your wallpaper colours and dark mode."
-                else "Long-press an empty spot on your home screen, choose Widgets, then find Calendar.",
+                if (canPin) {
+                    "Put your calendar on the home screen. They follow your wallpaper colours and dark mode."
+                } else {
+                    "Long-press an empty spot on your home screen, choose Widgets, then find Calendar."
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp),
+                modifier = Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp)
             )
             OFFERS.forEachIndexed { i, offer ->
                 val placed = remember(refresh) { placedCount(context, offer.provider) }
@@ -134,7 +161,7 @@ fun WidgetsScreen(onBack: () -> Unit) {
                     index = i,
                     placed = placed,
                     canPin = canPin,
-                    onAdd = { manager.requestPinAppWidget(ComponentName(context, offer.provider), null, null) },
+                    onAdd = { manager.requestPinAppWidget(ComponentName(context, offer.provider), null, null) }
                 )
             }
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
@@ -155,10 +182,13 @@ private fun WidgetCard(offer: WidgetOffer, index: Int, placed: Int, canPin: Bool
     Column(
         Modifier
             .fillMaxWidth()
-            .graphicsLayer { alpha = rise.value; translationY = (1 - rise.value) * 60f }
+            .graphicsLayer {
+                alpha = rise.value
+                translationY = (1 - rise.value) * 60f
+            }
             .clip(RoundedCornerShape(32.dp))
             .background(cs.surfaceContainer)
-            .padding(14.dp),
+            .padding(14.dp)
     ) {
         // The preview sits on a tinted stage, like a tiny home screen.
         Box(
@@ -167,13 +197,13 @@ private fun WidgetCard(offer: WidgetOffer, index: Int, placed: Int, canPin: Bool
                 .clip(RoundedCornerShape(24.dp))
                 .background(cs.primaryContainer.copy(alpha = .55f))
                 .padding(18.dp),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Image(
                 painterResource(offer.preview),
                 contentDescription = "${offer.name} widget preview",
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.heightIn(max = 240.dp),
+                modifier = Modifier.heightIn(max = 240.dp)
             )
         }
         Spacer(Modifier.height(14.dp))
@@ -186,7 +216,7 @@ private fun WidgetCard(offer: WidgetOffer, index: Int, placed: Int, canPin: Bool
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier.size(22.dp).clip(MaterialShapes.Cookie4Sided.toShape()).background(cs.tertiary),
-                        contentAlignment = Alignment.Center,
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Rounded.Check, null, Modifier.size(14.dp), tint = cs.onTertiary)
                     }
@@ -195,7 +225,7 @@ private fun WidgetCard(offer: WidgetOffer, index: Int, placed: Int, canPin: Bool
                         // No count: launchers can leave stale IDs from abandoned adds, so only "yes/no" is reliable.
                         "On home screen",
                         style = MaterialTheme.typography.labelLarge,
-                        color = cs.tertiary,
+                        color = cs.tertiary
                     )
                 }
             }
@@ -205,7 +235,7 @@ private fun WidgetCard(offer: WidgetOffer, index: Int, placed: Int, canPin: Bool
             offer.description,
             style = MaterialTheme.typography.bodyMedium,
             color = cs.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 6.dp),
+            modifier = Modifier.padding(horizontal = 6.dp)
         )
         Spacer(Modifier.height(14.dp))
         if (canPin) {
@@ -214,7 +244,7 @@ private fun WidgetCard(offer: WidgetOffer, index: Int, placed: Int, canPin: Bool
                 icon = Icons.Rounded.Add,
                 primary = placed == 0,
                 enabled = true,
-                onClick = onAdd,
+                onClick = onAdd
             )
         } else {
             Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -223,7 +253,7 @@ private fun WidgetCard(offer: WidgetOffer, index: Int, placed: Int, canPin: Bool
                 Text(
                     "Long-press your home screen → Widgets → Calendar",
                     style = MaterialTheme.typography.labelLarge,
-                    color = cs.primary,
+                    color = cs.primary
                 )
             }
         }
@@ -236,6 +266,6 @@ private fun Tag(text: String, bg: androidx.compose.ui.graphics.Color, fg: androi
         text,
         style = MaterialTheme.typography.labelMedium,
         color = fg,
-        modifier = Modifier.clip(CircleShape).background(bg).padding(horizontal = 10.dp, vertical = 4.dp),
+        modifier = Modifier.clip(CircleShape).background(bg).padding(horizontal = 10.dp, vertical = 4.dp)
     )
 }

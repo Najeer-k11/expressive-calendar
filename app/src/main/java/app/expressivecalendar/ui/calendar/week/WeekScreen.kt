@@ -105,7 +105,7 @@ fun WeekScreen(
     onEventClick: (EventInstance) -> Unit,
     onHolidayClick: (Holiday) -> Unit,
     onNewEventAt: (LocalDateTime) -> Unit,
-    contentPadding: PaddingValues,
+    contentPadding: PaddingValues
 ) {
     val base = remember(weekStart) { startOfWeek(LocalDate.now(), weekStart) }
     fun weekOf(page: Int) = base.plusWeeks((page - WEEK_BASE).toLong())
@@ -145,12 +145,12 @@ fun WeekScreen(
                     monthTitle,
                     style = MaterialTheme.typography.displaySmallEmphasized,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
+                    maxLines = 1
                 )
                 Text(
                     "${last.year} · Week $weekNo",
                     style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             RoundNavButton(Icons.Rounded.ChevronLeft, "Previous week") { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
@@ -170,7 +170,7 @@ fun WeekScreen(
                 onEventClick = onEventClick,
                 onHolidayClick = onHolidayClick,
                 onNewEventAt = onNewEventAt,
-                bottomPadding = contentPadding.calculateBottomPadding(),
+                bottomPadding = contentPadding.calculateBottomPadding()
             )
         }
     }
@@ -186,11 +186,10 @@ private fun WeekPage(
     onEventClick: (EventInstance) -> Unit,
     onHolidayClick: (Holiday) -> Unit,
     onNewEventAt: (LocalDateTime) -> Unit,
-    bottomPadding: Dp,
+    bottomPadding: Dp
 ) {
     val today = LocalDate.now()
-    fun isAllDay(e: EventInstance, day: LocalDate) =
-        e.allDay || (e.start.toLocalDate() < day && e.end.toLocalDate() > day)
+    fun isAllDay(e: EventInstance, day: LocalDate) = e.allDay || (e.start.toLocalDate() < day && e.end.toLocalDate() > day)
     val allDay = days.associateWith { d -> events[d].orEmpty().filter { isAllDay(it, d) } }
     val timed = days.associateWith { d -> events[d].orEmpty().filterNot { isAllDay(it, d) } }
     val hasAllDayRow = days.any { allDay[it].orEmpty().isNotEmpty() || holidays[it].orEmpty().isNotEmpty() }
@@ -214,7 +213,7 @@ private fun WeekPage(
                     isSelected = d == selected,
                     holiday = holidays[d]?.any { it.kind == HolidayKind.PUBLIC } == true,
                     onClick = { onOpenDay(d) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -226,7 +225,7 @@ private fun WeekPage(
                     "All\nday",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(W_GUTTER).padding(start = 8.dp),
+                    modifier = Modifier.width(W_GUTTER).padding(start = 8.dp)
                 )
                 AllDayLanes(
                     days = days,
@@ -235,7 +234,7 @@ private fun WeekPage(
                     onHolidayClick = onHolidayClick,
                     onEventClick = onEventClick,
                     onOpenDay = onOpenDay,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -245,7 +244,7 @@ private fun WeekPage(
             BoxWithConstraints(
                 Modifier
                     .fillMaxWidth()
-                    .height(W_HOUR_HEIGHT * 24 + bottomPadding),
+                    .height(W_HOUR_HEIGHT * 24 + bottomPadding)
             ) {
                 val colW = (maxWidth - W_GUTTER - W_END) / 7
                 val gutterPx = with(density) { W_GUTTER.toPx() }
@@ -263,7 +262,7 @@ private fun WeekPage(
                                 val minutes = (off.y / W_HOUR_HEIGHT.toPx() * 60).toInt().coerceIn(0, 23 * 60 + 30)
                                 onNewEventAt(days[col].atTime(minutes / 60, (minutes % 60) / 30 * 30))
                             })
-                        },
+                        }
                 )
 
                 // Today's column gets a soft wash so it's findable at a glance.
@@ -274,7 +273,7 @@ private fun WeekPage(
                             .width(colW)
                             .height(W_HOUR_HEIGHT * 24)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(cs.primary.copy(alpha = .06f)),
+                            .background(cs.primary.copy(alpha = .06f))
                     )
                 }
 
@@ -287,14 +286,14 @@ private fun WeekPage(
                             color = cs.onSurfaceVariant,
                             maxLines = 1,
                             textAlign = TextAlign.End,
-                            modifier = Modifier.width(W_GUTTER).offset(y = (-8).dp).padding(end = 6.dp),
+                            modifier = Modifier.width(W_GUTTER).offset(y = (-8).dp).padding(end = 6.dp)
                         )
                         Box(
                             Modifier
                                 .weight(1f)
                                 .padding(end = W_END)
                                 .height(1.dp)
-                                .background(cs.outlineVariant.copy(alpha = .45f)),
+                                .background(cs.outlineVariant.copy(alpha = .45f))
                         )
                     }
                 }
@@ -305,7 +304,7 @@ private fun WeekPage(
                             .offset(x = W_GUTTER + colW * i)
                             .width(1.dp)
                             .height(W_HOUR_HEIGHT * 24)
-                            .background(cs.outlineVariant.copy(alpha = .25f)),
+                            .background(cs.outlineVariant.copy(alpha = .25f))
                     )
                 }
 
@@ -324,7 +323,7 @@ private fun WeekPage(
                                 .offset(x = W_GUTTER + colW * col + w * lane + 1.dp, y = top + 1.dp)
                                 .width(w - 2.dp)
                                 .height(height),
-                            onClick = { onEventClick(e) },
+                            onClick = { onEventClick(e) }
                         )
                     }
                 }
@@ -332,7 +331,12 @@ private fun WeekPage(
                 // Now marker: a cookie on today's column, a faint line across the week.
                 if (today in days) {
                     var now by remember { mutableStateOf(LocalTime.now()) }
-                    LaunchedEffect(Unit) { while (true) { delay(30_000); now = LocalTime.now() } }
+                    LaunchedEffect(Unit) {
+                        while (true) {
+                            delay(30_000)
+                            now = LocalTime.now()
+                        }
+                    }
                     val y = W_HOUR_HEIGHT * ((now.hour * 60 + now.minute) / 60f)
                     val i = days.indexOf(today)
                     Box(
@@ -340,21 +344,21 @@ private fun WeekPage(
                             .offset(x = W_GUTTER, y = y - .5.dp)
                             .width(colW * 7)
                             .height(1.dp)
-                            .background(cs.primary.copy(alpha = .35f)),
+                            .background(cs.primary.copy(alpha = .35f))
                     )
                     Box(
                         Modifier
                             .offset(x = W_GUTTER + colW * i, y = y - 1.dp)
                             .width(colW)
                             .height(2.dp)
-                            .background(cs.primary),
+                            .background(cs.primary)
                     )
                     Box(
                         Modifier
                             .offset(x = W_GUTTER + colW * i - 6.dp, y = y - 6.dp)
                             .size(12.dp)
                             .clip(MaterialShapes.Cookie4Sided.toShape())
-                            .background(cs.primary),
+                            .background(cs.primary)
                     )
                 }
             }
@@ -363,14 +367,7 @@ private fun WeekPage(
 }
 
 @Composable
-private fun DayHeader(
-    day: LocalDate,
-    isToday: Boolean,
-    isSelected: Boolean,
-    holiday: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier,
-) {
+private fun DayHeader(day: LocalDate, isToday: Boolean, isSelected: Boolean, holiday: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
     val bg by animateColorAsState(
         when {
@@ -379,7 +376,7 @@ private fun DayHeader(
             holiday -> cs.tertiaryContainer
             else -> cs.surfaceContainerHigh
         },
-        label = "weekHeaderBg",
+        label = "weekHeaderBg"
     )
     val fg = when {
         isToday -> cs.onPrimary
@@ -390,7 +387,7 @@ private fun DayHeader(
     val headerHeight by animateDpAsState(
         if (isToday || isSelected) 62.dp else 56.dp,
         spring(dampingRatio = .55f, stiffness = 500f),
-        label = "weekHeaderH",
+        label = "weekHeaderH"
     )
     Column(
         modifier
@@ -400,26 +397,19 @@ private fun DayHeader(
             .background(bg)
             .elasticClickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Center
     ) {
         Text(
             day.dayOfWeek.getDisplayName(TextStyle.NARROW_STANDALONE, Locale.getDefault()),
             style = MaterialTheme.typography.labelMedium,
-            color = fg.copy(alpha = .75f),
+            color = fg.copy(alpha = .75f)
         )
         Text(day.dayOfMonth.toString(), style = MaterialTheme.typography.titleMediumEmphasized, color = fg)
     }
 }
 
 /** One all-day item placed across the columns it covers, [start]..[end] inclusive. */
-private class Span(
-    val title: String,
-    val start: Int,
-    val end: Int,
-    val container: Color,
-    val content: Color,
-    val onClick: () -> Unit,
-)
+private class Span(val title: String, val start: Int, val end: Int, val container: Color, val content: Color, val onClick: () -> Unit)
 
 /**
  * All-day events and holidays as pills that stretch across every day they cover (a three-day
@@ -433,7 +423,7 @@ private fun AllDayLanes(
     onHolidayClick: (Holiday) -> Unit,
     onEventClick: (EventInstance) -> Unit,
     onOpenDay: (LocalDate) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier
 ) {
     val cs = MaterialTheme.colorScheme
     val spans = buildList {
@@ -442,10 +432,12 @@ private fun AllDayLanes(
                 val public = h.kind == HolidayKind.PUBLIC
                 add(
                     Span(
-                        h.name, i, i,
+                        h.name,
+                        i,
+                        i,
                         if (public) cs.tertiaryContainer else cs.surfaceContainerHigh,
-                        if (public) cs.onTertiaryContainer else cs.onSurface,
-                    ) { onHolidayClick(h) },
+                        if (public) cs.onTertiaryContainer else cs.onSurface
+                    ) { onHolidayClick(h) }
                 )
             }
         }
@@ -454,7 +446,17 @@ private fun AllDayLanes(
             .values
             .forEach { cols ->
                 val e = cols.first().first
-                add(Span(e.title, cols.minOf { it.second }, cols.maxOf { it.second }, Color(e.color).copy(alpha = .28f), cs.onSurface) { onEventClick(e) })
+                add(
+                    Span(
+                        e.title,
+                        cols.minOf {
+                            it.second
+                        },
+                        cols.maxOf { it.second },
+                        Color(e.color).copy(alpha = .28f),
+                        cs.onSurface
+                    ) { onEventClick(e) }
+                )
             }
     }.sortedWith(compareBy<Span> { it.start }.thenByDescending { it.end - it.start })
 
@@ -491,7 +493,7 @@ private fun AllDayLanes(
                             .clip(pill)
                             .background(sp.container)
                             .clickable(role = Role.Button, onClick = sp.onClick)
-                            .padding(horizontal = 8.dp, vertical = 5.dp),
+                            .padding(horizontal = 8.dp, vertical = 5.dp)
                     )
                 }
             }
@@ -508,7 +510,7 @@ private fun AllDayLanes(
                             .height(rowH)
                             .clip(RoundedCornerShape(percent = 50))
                             .clickable(role = Role.Button) { onOpenDay(days[c]) }
-                            .padding(vertical = 4.dp),
+                            .padding(vertical = 4.dp)
                     )
                 }
             }
@@ -526,19 +528,21 @@ private fun WeekEvent(e: EventInstance, showTitle: Boolean, modifier: Modifier, 
             .background(accent.copy(alpha = .26f))
             .border(1.dp, accent.copy(alpha = .55f), shape)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = e.title },
+            .semantics { contentDescription = e.title }
     ) {
         // A colour spine on the left keeps narrow blocks readable when the title is cut short.
         Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
         // Overlaps can leave lanes too thin for even one word; then the colour alone marks the slot.
-        if (showTitle) Text(
-            e.title,
-            // Columns are ~50dp wide: hyphenate rather than break words at arbitrary letters.
-            style = MaterialTheme.typography.labelSmall.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
-            color = MaterialTheme.colorScheme.onSurface,
-            overflow = TextOverflow.Clip,
-            modifier = Modifier.padding(start = 5.dp, end = 2.dp, top = 3.dp),
-        )
+        if (showTitle) {
+            Text(
+                e.title,
+                // Columns are ~50dp wide: hyphenate rather than break words at arbitrary letters.
+                style = MaterialTheme.typography.labelSmall.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph),
+                color = MaterialTheme.colorScheme.onSurface,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.padding(start = 5.dp, end = 2.dp, top = 3.dp)
+            )
+        }
     }
 }
 
@@ -550,7 +554,7 @@ fun DayWeekToggle(isWeek: Boolean, onChange: (Boolean) -> Unit, modifier: Modifi
     val offset by animateDpAsState(
         if (isWeek) segment else 0.dp,
         spring(dampingRatio = .7f, stiffness = 600f),
-        label = "dayWeekToggle",
+        label = "dayWeekToggle"
     )
     Box(
         modifier
@@ -558,7 +562,7 @@ fun DayWeekToggle(isWeek: Boolean, onChange: (Boolean) -> Unit, modifier: Modifi
             .width(segment * 2 + 8.dp)
             .clip(CircleShape)
             .background(cs.surfaceContainerHigh)
-            .padding(4.dp),
+            .padding(4.dp)
     ) {
         Box(
             Modifier
@@ -566,7 +570,7 @@ fun DayWeekToggle(isWeek: Boolean, onChange: (Boolean) -> Unit, modifier: Modifi
                 .width(segment)
                 .fillMaxHeight()
                 .clip(CircleShape)
-                .background(cs.primary),
+                .background(cs.primary)
         )
         Row(Modifier.fillMaxSize()) {
             listOf(false to "Day", true to "Week").forEach { (week, label) ->
@@ -578,7 +582,7 @@ fun DayWeekToggle(isWeek: Boolean, onChange: (Boolean) -> Unit, modifier: Modifi
                         .fillMaxHeight()
                         .clip(CircleShape)
                         .elasticClickable { onChange(week) },
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(label, style = MaterialTheme.typography.labelLargeEmphasized, color = fg)
                 }

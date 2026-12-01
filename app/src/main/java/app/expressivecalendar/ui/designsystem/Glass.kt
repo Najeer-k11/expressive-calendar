@@ -62,7 +62,7 @@ fun Modifier.glass(
     tint: Color = Color.White.copy(alpha = .88f),
     borderAlpha: Float = .82f,
     accent: Color? = null,
-    shadowElevation: Dp = 14.dp,
+    shadowElevation: Dp = 14.dp
 ): Modifier {
     val isDark = tint.luminance() < .5f
     val resolvedAccent = accent ?: MaterialTheme.colorScheme.primary
@@ -71,34 +71,34 @@ fun Modifier.glass(
             elevation = shadowElevation,
             shape = shape,
             ambientColor = if (isDark) Color.Black.copy(alpha = .50f) else resolvedAccent.copy(alpha = .12f),
-            spotColor = if (isDark) Color.Black.copy(alpha = .70f) else resolvedAccent.copy(alpha = .22f),
+            spotColor = if (isDark) Color.Black.copy(alpha = .70f) else resolvedAccent.copy(alpha = .22f)
         )
     } else {
         Modifier
     }
     return this
-    .then(shadow)
-    .background(
-        Brush.linearGradient(
-            colors = if (isDark) {
-                listOf(
-                    tint.copy(alpha = .94f),
-                    tint.copy(alpha = .88f),
-                    tint.copy(alpha = .84f),
-                )
-            } else {
-                listOf(
-                    tint.copy(alpha = .96f),
-                    tint.copy(alpha = .88f),
-                    tint.copy(alpha = .82f),
-                )
-            },
-            start = Offset(0f, 0f),
-            end = Offset(600f, 600f),
-        ),
-        shape,
-    )
-    .border(1.25.dp, if (isDark) Color.White.copy(alpha = .14f) else Color.White.copy(alpha = borderAlpha), shape)
+        .then(shadow)
+        .background(
+            Brush.linearGradient(
+                colors = if (isDark) {
+                    listOf(
+                        tint.copy(alpha = .94f),
+                        tint.copy(alpha = .88f),
+                        tint.copy(alpha = .84f)
+                    )
+                } else {
+                    listOf(
+                        tint.copy(alpha = .96f),
+                        tint.copy(alpha = .88f),
+                        tint.copy(alpha = .82f)
+                    )
+                },
+                start = Offset(0f, 0f),
+                end = Offset(600f, 600f)
+            ),
+            shape
+        )
+        .border(1.25.dp, if (isDark) Color.White.copy(alpha = .14f) else Color.White.copy(alpha = borderAlpha), shape)
 }
 
 /**
@@ -114,11 +114,11 @@ fun FloatingCircle(
     fill: Color,
     border: Color = Color.White.copy(alpha = .82f),
     shadowColor: Color = Color(0xFF1687D0),
-    content: @Composable BoxScope.() -> Unit,
+    content: @Composable BoxScope.() -> Unit
 ) {
     Box(
         modifier = modifier.size(size + 72.dp),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val cx = this.size.width / 2f
@@ -129,13 +129,13 @@ fun FloatingCircle(
                     colors = listOf(
                         shadowColor.copy(alpha = .30f),
                         shadowColor.copy(alpha = .14f),
-                        Color.Transparent,
+                        Color.Transparent
                     ),
                     center = Offset(cx, cy),
-                    radius = r + 28.dp.toPx(),
+                    radius = r + 28.dp.toPx()
                 ),
                 radius = r + 28.dp.toPx(),
-                center = Offset(cx, cy),
+                center = Offset(cx, cy)
             )
         }
         Box(
@@ -143,7 +143,7 @@ fun FloatingCircle(
                 .size(size)
                 .background(fill, androidx.compose.foundation.shape.CircleShape)
                 .border(1.25.dp, border, androidx.compose.foundation.shape.CircleShape),
-            content = content,
+            content = content
         )
     }
 }
@@ -152,25 +152,22 @@ fun FloatingCircle(
 @Composable
 fun Modifier.blueGlow(
     shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(32.dp),
-    color: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+    color: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary
 ): Modifier = this.shadow(
     elevation = 34.dp,
     shape = shape,
     clip = false,
     ambientColor = color.copy(alpha = .24f),
-    spotColor = color.copy(alpha = .40f),
+    spotColor = color.copy(alpha = .40f)
 )
 
 /** A subtle elastic press response for interactive UI. */
 @Composable
-fun Modifier.elasticClickable(
-    enabled: Boolean = true,
-    onClick: () -> Unit,
-): Modifier {
+fun Modifier.elasticClickable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
     return this.luminousElasticClickable(
         enabled = enabled,
         shape = CircleShape,
-        onClick = onClick,
+        onClick = onClick
     )
 }
 
@@ -190,7 +187,7 @@ fun Modifier.luminousElasticClickable(
     maxTranslateDp: Dp = 2.6.dp,
     luminousRadiusScale: Float = 1.0f,
     onClick: (() -> Unit)? = null,
-    onLongClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val isInteractionPressed by interactionSource.collectIsPressedAsState()
@@ -212,15 +209,15 @@ fun Modifier.luminousElasticClickable(
         animationSpec = if (isPressed) {
             spring(
                 stiffness = 550f,
-                dampingRatio = 0.82f,
+                dampingRatio = 0.82f
             )
         } else {
             spring(
                 stiffness = 350f,
-                dampingRatio = 0.52f,
+                dampingRatio = 0.52f
             )
         },
-        label = "elasticDx",
+        label = "elasticDx"
     )
 
     val animatedDy by animateFloatAsState(
@@ -228,15 +225,15 @@ fun Modifier.luminousElasticClickable(
         animationSpec = if (isPressed) {
             spring(
                 stiffness = 550f,
-                dampingRatio = 0.82f,
+                dampingRatio = 0.82f
             )
         } else {
             spring(
                 stiffness = 350f,
-                dampingRatio = 0.52f,
+                dampingRatio = 0.52f
             )
         },
-        label = "elasticDy",
+        label = "elasticDy"
     )
 
     val animatedScale by animateFloatAsState(
@@ -246,10 +243,10 @@ fun Modifier.luminousElasticClickable(
         } else {
             spring(
                 stiffness = 420f,
-                dampingRatio = 0.62f,
+                dampingRatio = 0.62f
             )
         },
-        label = "luminousElasticScale",
+        label = "luminousElasticScale"
     )
 
     val luminousAlpha by animateFloatAsState(
@@ -259,7 +256,7 @@ fun Modifier.luminousElasticClickable(
         } else {
             tween(durationMillis = 260, easing = FastOutSlowInEasing)
         },
-        label = "luminousAlpha",
+        label = "luminousAlpha"
     )
 
     val surfaceLuminance = MaterialTheme.colorScheme.surface.luminance()
@@ -296,7 +293,7 @@ fun Modifier.luminousElasticClickable(
                                 rippleProgress.snapTo(0f)
                                 rippleProgress.animateTo(
                                     targetValue = 1f,
-                                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
+                                    animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing)
                                 )
                             }
                         }
@@ -357,10 +354,10 @@ fun Modifier.luminousElasticClickable(
                         colors = listOf(
                             centerColor,
                             outerColor,
-                            Color.Transparent,
+                            Color.Transparent
                         ),
                         center = currentTouchCenter,
-                        radius = bloomRadius,
+                        radius = bloomRadius
                     )
                 } else {
                     Brush.radialGradient(
@@ -368,23 +365,25 @@ fun Modifier.luminousElasticClickable(
                             0.00f to centerColor,
                             0.38f to primaryColor.copy(alpha = 0.15f * luminousAlpha),
                             0.72f to outerColor.copy(alpha = 0.04f * luminousAlpha),
-                            1.00f to Color.Transparent,
+                            1.00f to Color.Transparent
                         ),
                         center = currentTouchCenter,
-                        radius = bloomRadius,
+                        radius = bloomRadius
                     )
                 }
                 when (val outline = shape.createOutline(size, layoutDirection, this)) {
                     is Outline.Rounded -> drawRoundRect(
                         brush = luminousBrush,
-                        cornerRadius = outline.roundRect.topLeftCornerRadius,
+                        cornerRadius = outline.roundRect.topLeftCornerRadius
                     )
+
                     is Outline.Generic -> drawPath(
                         path = outline.path,
-                        brush = luminousBrush,
+                        brush = luminousBrush
                     )
+
                     is Outline.Rectangle -> drawRect(
-                        brush = luminousBrush,
+                        brush = luminousBrush
                     )
                 }
             }
@@ -397,29 +396,31 @@ fun Modifier.luminousElasticClickable(
                 val currentRippleRadius = minRippleRadius + (maxRippleRadius - minRippleRadius) * p
                 val rippleOrigin = Offset(
                     lastRippleOrigin!!.x.coerceIn(0f, w),
-                    lastRippleOrigin!!.y.coerceIn(0f, h),
+                    lastRippleOrigin!!.y.coerceIn(0f, h)
                 )
 
                 val rippleBrush = Brush.radialGradient(
                     colors = listOf(
                         centerColor.copy(alpha = centerColor.alpha * 0.85f * rippleAlpha),
                         outerColor.copy(alpha = outerColor.alpha * 0.45f * rippleAlpha),
-                        Color.Transparent,
+                        Color.Transparent
                     ),
                     center = rippleOrigin,
-                    radius = currentRippleRadius,
+                    radius = currentRippleRadius
                 )
                 when (val outline = shape.createOutline(size, layoutDirection, this)) {
                     is Outline.Rounded -> drawRoundRect(
                         brush = rippleBrush,
-                        cornerRadius = outline.roundRect.topLeftCornerRadius,
+                        cornerRadius = outline.roundRect.topLeftCornerRadius
                     )
+
                     is Outline.Generic -> drawPath(
                         path = outline.path,
-                        brush = rippleBrush,
+                        brush = rippleBrush
                     )
+
                     is Outline.Rectangle -> drawRect(
-                        brush = rippleBrush,
+                        brush = rippleBrush
                     )
                 }
             }
@@ -431,7 +432,7 @@ fun Modifier.luminousElasticClickable(
             interactionSource = interactionSource,
             indication = null,
             onClick = onClick,
-            onLongClick = onLongClick,
+            onLongClick = onLongClick
         )
     } else {
         mod

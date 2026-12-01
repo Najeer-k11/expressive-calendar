@@ -110,7 +110,7 @@ fun CalendarApp(vm: CalendarViewModel = viewModel()) {
                     slideInHorizontally(spring(stiffness = 380f, dampingRatio = .82f)) { it } + fadeIn(tween(220)) togetherWith
                         slideOutHorizontally(spring(stiffness = 380f, dampingRatio = .82f)) { -it } + fadeOut(tween(200))
                 },
-                label = "permission",
+                label = "permission"
             ) { granted ->
                 if (!granted) {
                     val activity = context as? Activity
@@ -121,9 +121,9 @@ fun CalendarApp(vm: CalendarViewModel = viewModel()) {
                         onRequest = request,
                         onOpenSettings = {
                             context.startActivity(
-                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
                             )
-                        },
+                        }
                     )
                 } else {
                     MainShell(vm)
@@ -166,7 +166,7 @@ private fun MainShell(vm: CalendarViewModel) {
             !activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
         ) {
             context.startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             )
         }
         notifAskedFromSettings = false
@@ -180,7 +180,7 @@ private fun MainShell(vm: CalendarViewModel) {
         } else if (fromSettings && !vm.notificationsAllowed.value) {
             // Permission granted but notifications switched off for the app in system settings.
             context.startActivity(
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
             )
         }
     }
@@ -217,7 +217,9 @@ private fun MainShell(vm: CalendarViewModel) {
     BackHandler(enabled = showSettings) { showSettings = false }
     BackHandler(enabled = !showSettings && tab != Tab.of(settings.defaultView)) { tab = Tab.of(settings.defaultView) }
 
-    fun newEvent(draft: EventDraft) { editing = draft }
+    fun newEvent(draft: EventDraft) {
+        editing = draft
+    }
 
     // Week lives inside the Day tab behind a Day | Week switch, so the dock stays at three.
     val dockTabs = Tab.entries - Tab.WEEK
@@ -234,7 +236,7 @@ private fun MainShell(vm: CalendarViewModel) {
                     slideOutHorizontally(tween(320, easing = FastOutSlowInEasing)) { it }
             }
         },
-        label = "settings",
+        label = "settings"
     ) { inSettings ->
         if (inSettings) {
             SettingsScreen(
@@ -254,7 +256,7 @@ private fun MainShell(vm: CalendarViewModel) {
                 onReadIcs = vm::readIcs,
                 onImport = vm::importIcs,
                 onCreateLocalCalendar = vm::createLocalCalendar,
-                onBack = { showSettings = false },
+                onBack = { showSettings = false }
             )
             return@AnimatedContent
         }
@@ -276,13 +278,13 @@ private fun MainShell(vm: CalendarViewModel) {
                                 slideOutHorizontally { w -> if (forward) -w else w } + fadeOut()
                         }
                     },
-                    label = "tab",
+                    label = "tab"
                 ) { current ->
                     val bottomInset = PaddingValues(
                         start = body.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
                         end = body.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
                         top = body.calculateTopPadding(),
-                        bottom = body.calculateBottomPadding() + WindowInsets.navigationBars.asPaddingValuesBottom(),
+                        bottom = body.calculateBottomPadding() + WindowInsets.navigationBars.asPaddingValuesBottom()
                     )
                     when (current) {
                         Tab.MONTH -> MonthScreen(
@@ -294,33 +296,49 @@ private fun MainShell(vm: CalendarViewModel) {
                             holidays = holidays,
                             onShowMonth = vm::showMonth,
                             onSelect = vm::select,
-                            onOpenDay = { vm.select(it); tab = Tab.DAY },
+                            onOpenDay = {
+                                vm.select(it)
+                                tab = Tab.DAY
+                            },
                             onNewEventOn = { newEvent(newDraftFor(it, settings.defaultReminderMinutes)) },
                             onEventClick = { detail = it },
                             onHolidayClick = { holidayDetail = it },
-                            contentPadding = bottomInset,
+                            contentPadding = bottomInset
                         )
+
                         Tab.AGENDA -> AgendaScreen(
                             events = events,
                             holidays = holidays,
-                            onDayClick = { vm.select(it); tab = Tab.DAY },
+                            onDayClick = {
+                                vm.select(it)
+                                tab = Tab.DAY
+                            },
                             onEventClick = { detail = it },
                             onHolidayClick = { holidayDetail = it },
                             onNewEvent = { newEvent(newDraftFor(LocalDate.now(), settings.defaultReminderMinutes)) },
-                            contentPadding = bottomInset,
+                            contentPadding = bottomInset
                         )
+
                         Tab.WEEK -> WeekScreen(
                             selected = selected,
                             weekStart = settings.weekStart,
                             events = events,
                             holidays = holidays,
                             onSelect = vm::select,
-                            onOpenDay = { vm.select(it); tab = Tab.DAY },
+                            onOpenDay = {
+                                vm.select(it)
+                                tab = Tab.DAY
+                            },
                             onEventClick = { detail = it },
                             onHolidayClick = { holidayDetail = it },
                             onNewEventAt = { newEvent(newDraftFor(it.toLocalDate(), settings.defaultReminderMinutes, it.toLocalTime())) },
-                            contentPadding = PaddingValues(top = 48.dp, bottom = DOCK_RESERVE + WindowInsets.navigationBars.asPaddingValuesBottom()),
+                            contentPadding = PaddingValues(
+                                top = 48.dp,
+                                bottom =
+                                    DOCK_RESERVE + WindowInsets.navigationBars.asPaddingValuesBottom()
+                            )
                         )
+
                         Tab.DAY -> DayScreen(
                             selected = selected,
                             weekStart = settings.weekStart,
@@ -330,7 +348,11 @@ private fun MainShell(vm: CalendarViewModel) {
                             onEventClick = { detail = it },
                             onHolidayClick = { holidayDetail = it },
                             onNewEventAt = { newEvent(newDraftFor(it.toLocalDate(), settings.defaultReminderMinutes, it.toLocalTime())) },
-                            contentPadding = PaddingValues(top = 48.dp, bottom = DOCK_RESERVE + WindowInsets.navigationBars.asPaddingValuesBottom()),
+                            contentPadding = PaddingValues(
+                                top = 48.dp,
+                                bottom =
+                                    DOCK_RESERVE + WindowInsets.navigationBars.asPaddingValuesBottom()
+                            )
                         )
                     }
                 }
@@ -340,7 +362,7 @@ private fun MainShell(vm: CalendarViewModel) {
                     dayWeek = if (tab == Tab.DAY || tab == Tab.WEEK) tab == Tab.WEEK else null,
                     onDayWeek = { week -> tab = if (week) Tab.WEEK else Tab.DAY },
                     onToday = vm::goToToday,
-                    onSettings = { showSettings = true },
+                    onSettings = { showSettings = true }
                 )
             }
 
@@ -355,7 +377,7 @@ private fun MainShell(vm: CalendarViewModel) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = DOCK_CLEARANCE),
+                    .padding(bottom = DOCK_CLEARANCE)
             )
 
             SnackbarHost(
@@ -363,7 +385,7 @@ private fun MainShell(vm: CalendarViewModel) {
                 Modifier
                     .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = DOCK_RESERVE),
+                    .padding(bottom = DOCK_RESERVE)
             )
         }
     }
@@ -381,7 +403,7 @@ private fun MainShell(vm: CalendarViewModel) {
                 detail = null
                 vm.deleteEvent(e.eventId)
                 scope.launch { snackbar.showSnackbar("Event deleted") }
-            },
+            }
         )
     }
     holidayDetail?.let { h -> HolidayDetailSheet(h) { holidayDetail = null } }
@@ -395,33 +417,27 @@ private fun MainShell(vm: CalendarViewModel) {
                 vm.saveEvent(d) { r ->
                     scope.launch {
                         snackbar.showSnackbar(
-                            r.fold({ if (d.eventId == null) "Event added" else "Event updated" }, { "Couldn't save: ${it.message}" }),
+                            r.fold({ if (d.eventId == null) "Event added" else "Event updated" }, { "Couldn't save: ${it.message}" })
                         )
                     }
                 }
                 vm.select(d.start.toLocalDate())
             },
-            onCreateLocalCalendar = vm::createLocalCalendar,
+            onCreateLocalCalendar = vm::createLocalCalendar
         )
     }
 }
 
 @Composable
-private fun TopActions(
-    showToday: Boolean,
-    dayWeek: Boolean?,
-    onDayWeek: (Boolean) -> Unit,
-    onToday: () -> Unit,
-    onSettings: () -> Unit,
-) {
+private fun TopActions(showToday: Boolean, dayWeek: Boolean?, onDayWeek: (Boolean) -> Unit, onToday: () -> Unit, onSettings: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         AnimatedVisibility(
             showToday,
             enter = scaleIn(spring(dampingRatio = .5f, stiffness = 500f)) + fadeIn(),
-            exit = scaleOut() + fadeOut(),
+            exit = scaleOut() + fadeOut()
         ) {
             Row(
                 Modifier
@@ -430,7 +446,7 @@ private fun TopActions(
                     .background(MaterialTheme.colorScheme.primaryContainer)
                     .luminousElasticClickable(shape = RoundedCornerShape(22.dp), onClick = onToday)
                     .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Rounded.Today, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 Spacer(Modifier.width(8.dp))
@@ -441,13 +457,13 @@ private fun TopActions(
         AnimatedVisibility(
             dayWeek != null,
             enter = scaleIn(spring(dampingRatio = .6f, stiffness = 500f)) + fadeIn(),
-            exit = scaleOut() + fadeOut(),
+            exit = scaleOut() + fadeOut()
         ) {
             DayWeekToggle(isWeek = dayWeek == true, onChange = onDayWeek, modifier = Modifier.padding(end = 8.dp))
         }
         Box(
             Modifier.size(48.dp).clip(CircleShape).elasticClickable(onClick = onSettings),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Outlined.Settings, "Settings", tint = MaterialTheme.colorScheme.onSurface)
         }
@@ -455,5 +471,4 @@ private fun TopActions(
 }
 
 @Composable
-private fun WindowInsets.asPaddingValuesBottom() =
-    with(androidx.compose.ui.platform.LocalDensity.current) { getBottom(this).toDp() }
+private fun WindowInsets.asPaddingValuesBottom() = with(androidx.compose.ui.platform.LocalDensity.current) { getBottom(this).toDp() }

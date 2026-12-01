@@ -86,7 +86,7 @@ fun DayScreen(
     onEventClick: (EventInstance) -> Unit,
     onHolidayClick: (Holiday) -> Unit,
     onNewEventAt: (LocalDateTime) -> Unit,
-    contentPadding: PaddingValues,
+    contentPadding: PaddingValues
 ) {
     val base = remember { LocalDate.now() }
     fun dayOf(page: Int) = base.plusDays((page - DAY_BASE).toLong())
@@ -102,9 +102,13 @@ fun DayScreen(
         if (pager.settledPage != target && !pager.isScrollInProgress) pager.animateScrollToPage(target)
     }
 
-    Column(Modifier.fillMaxSize().padding(contentPadding.let {
-        PaddingValues(top = it.calculateTopPadding())
-    })) {
+    Column(
+        Modifier.fillMaxSize().padding(
+            contentPadding.let {
+                PaddingValues(top = it.calculateTopPadding())
+            }
+        )
+    ) {
         // Header: month + year, with day stepping.
         val shown = dayOf(pager.currentPage)
         Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -112,12 +116,13 @@ fun DayScreen(
                 Text(
                     shown.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
                     style = MaterialTheme.typography.displaySmallEmphasized,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 Text(
-                    "${shown.dayOfMonth} " + YearMonth.from(shown).month.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " ${shown.year}",
+                    "${shown.dayOfMonth} " + YearMonth.from(shown).month.getDisplayName(TextStyle.FULL, Locale.getDefault()) +
+                        " ${shown.year}",
                     style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
             RoundNavButton(Icons.Rounded.ChevronLeft, "Previous day") { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
@@ -137,7 +142,7 @@ fun DayScreen(
                 onEventClick = onEventClick,
                 onHolidayClick = onHolidayClick,
                 onNewEventAt = onNewEventAt,
-                bottomPadding = contentPadding.calculateBottomPadding(),
+                bottomPadding = contentPadding.calculateBottomPadding()
             )
         }
     }
@@ -149,14 +154,14 @@ private fun WeekStrip(
     weekStart: WeekStart,
     events: Map<LocalDate, List<EventInstance>>,
     holidays: Map<LocalDate, List<Holiday>>,
-    onSelect: (LocalDate) -> Unit,
+    onSelect: (LocalDate) -> Unit
 ) {
     val first = weekStart.firstDay()
     val start = selected.minusDays(((selected.dayOfWeek.value - first.value + 7) % 7).toLong())
     val today = LocalDate.now()
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         (0 until 7).forEach { i ->
             val d = start.plusDays(i.toLong())
@@ -169,7 +174,7 @@ private fun WeekStrip(
                     holiday -> cs.tertiaryContainer
                     else -> cs.surfaceContainerHigh
                 },
-                label = "chipBg",
+                label = "chipBg"
             )
             val fg = when {
                 isSel -> cs.onPrimary
@@ -188,12 +193,12 @@ private fun WeekStrip(
                     .elasticClickable { onSelect(d) }
                     .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     d.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).take(2),
                     style = MaterialTheme.typography.labelMedium,
-                    color = fg.copy(alpha = .8f),
+                    color = fg.copy(alpha = .8f)
                 )
                 Text(d.dayOfMonth.toString(), style = MaterialTheme.typography.titleMediumEmphasized, color = fg)
                 Box(
@@ -201,7 +206,7 @@ private fun WeekStrip(
                         .padding(top = 2.dp)
                         .size(5.dp)
                         .clip(CircleShape)
-                        .background(if (events[d].isNullOrEmpty()) Color.Transparent else fg),
+                        .background(if (events[d].isNullOrEmpty()) Color.Transparent else fg)
                 )
             }
         }
@@ -216,7 +221,7 @@ private fun DayPage(
     onEventClick: (EventInstance) -> Unit,
     onHolidayClick: (Holiday) -> Unit,
     onNewEventAt: (LocalDateTime) -> Unit,
-    bottomPadding: androidx.compose.ui.unit.Dp,
+    bottomPadding: androidx.compose.ui.unit.Dp
 ) {
     val allDay = events.filter { it.allDay || (it.start.toLocalDate() < day && it.end.toLocalDate() > day) }
     val timed = events - allDay.toSet()
@@ -236,12 +241,18 @@ private fun DayPage(
                 holidays.forEach { h ->
                     AllDayChip(
                         title = h.name,
-                        container = if (h.kind == HolidayKind.PUBLIC) MaterialTheme.colorScheme.tertiaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        content = if (h.kind == HolidayKind.PUBLIC) MaterialTheme.colorScheme.onTertiaryContainer
-                        else MaterialTheme.colorScheme.onSurface,
+                        container = if (h.kind == HolidayKind.PUBLIC) {
+                            MaterialTheme.colorScheme.tertiaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                        content = if (h.kind == HolidayKind.PUBLIC) {
+                            MaterialTheme.colorScheme.onTertiaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                         holiday = true,
-                        onClick = { onHolidayClick(h) },
+                        onClick = { onHolidayClick(h) }
                     )
                 }
                 allDay.forEach { e ->
@@ -250,7 +261,7 @@ private fun DayPage(
                         container = Color(e.color).copy(alpha = .22f),
                         content = MaterialTheme.colorScheme.onSurface,
                         holiday = false,
-                        onClick = { onEventClick(e) },
+                        onClick = { onEventClick(e) }
                     )
                 }
             }
@@ -267,7 +278,7 @@ private fun DayPage(
                             val minutes = (off.y / HOUR_HEIGHT.toPx() * 60).toInt().coerceIn(0, 23 * 60 + 30)
                             onNewEventAt(day.atTime(minutes / 60, (minutes % 60) / 30 * 30))
                         })
-                    },
+                    }
             ) {
                 // Hour grid
                 for (h in 0 until 24) {
@@ -276,14 +287,14 @@ private fun DayPage(
                             if (h == 0) "" else formatTime(LocalTime.of(h, 0), h24).replace(":00", ""),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.width(GUTTER).offset(y = (-8).dp).padding(start = 12.dp),
+                            modifier = Modifier.width(GUTTER).offset(y = (-8).dp).padding(start = 12.dp)
                         )
                         Box(
                             Modifier
                                 .weight(1f)
                                 .padding(end = 16.dp)
                                 .height(1.dp)
-                                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f)),
+                                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
                         )
                     }
                 }
@@ -297,27 +308,38 @@ private fun DayPage(
                     val height = (HOUR_HEIGHT * ((endMin - startMin).coerceAtLeast(20) / 60f)) - 2.dp
                     val w = laneWidth / lanes
                     TimelineEvent(
-                        e = e, h24 = h24,
+                        e = e,
+                        h24 = h24,
                         modifier = Modifier
                             .offset(x = GUTTER + w * lane, y = top)
                             .width(w - 3.dp)
                             .height(height),
-                        onClick = { onEventClick(e) },
+                        onClick = { onEventClick(e) }
                     )
                 }
 
                 // Now line
                 if (day == LocalDate.now()) {
                     var now by remember { mutableStateOf(LocalTime.now()) }
-                    LaunchedEffect(Unit) { while (true) { delay(30_000); now = LocalTime.now() } }
+                    LaunchedEffect(Unit) {
+                        while (true) {
+                            delay(30_000)
+                            now = LocalTime.now()
+                        }
+                    }
                     val y = HOUR_HEIGHT * ((now.hour * 60 + now.minute) / 60f)
-                    Box(Modifier.offset(x = GUTTER - 7.dp, y = y - 7.dp).size(14.dp).clip(MaterialShapes.Cookie4Sided.toShape()).background(MaterialTheme.colorScheme.primary))
+                    Box(
+                        Modifier.offset(
+                            x = GUTTER - 7.dp,
+                            y = y - 7.dp
+                        ).size(14.dp).clip(MaterialShapes.Cookie4Sided.toShape()).background(MaterialTheme.colorScheme.primary)
+                    )
                     Box(
                         Modifier
                             .offset(x = GUTTER, y = y - 1.dp)
                             .width(maxWidth - GUTTER - 16.dp)
                             .height(2.dp)
-                            .background(MaterialTheme.colorScheme.primary),
+                            .background(MaterialTheme.colorScheme.primary)
                     )
                 }
             }
@@ -334,12 +356,14 @@ private fun AllDayChip(title: String, container: Color, content: Color, holiday:
             .background(container)
             .luminousElasticClickable(shape = RoundedCornerShape(16.dp), maxStretchPercent = .02f, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         if (holiday) {
             androidx.compose.material3.Icon(
-                androidx.compose.material.icons.Icons.Outlined.Celebration, null,
-                Modifier.padding(end = 8.dp).size(18.dp), tint = content,
+                androidx.compose.material.icons.Icons.Outlined.Celebration,
+                null,
+                Modifier.padding(end = 8.dp).size(18.dp),
+                tint = content
             )
         }
         Text(title, style = MaterialTheme.typography.labelLargeEmphasized, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -356,14 +380,20 @@ private fun TimelineEvent(e: EventInstance, h24: Boolean, modifier: Modifier, on
             .background(accent.copy(alpha = .22f))
             .border(1.dp, accent.copy(alpha = .5f), shape)
             .combinedClickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp)
     ) {
-        Text(e.title, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            e.title,
+            style = MaterialTheme.typography.labelLargeEmphasized,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
         Text(
             "${formatTime(e.start.toLocalTime(), h24)} – ${formatTime(e.end.toLocalTime(), h24)}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 1
         )
     }
 }
@@ -380,12 +410,18 @@ internal fun layoutLanes(events: List<EventInstance>, day: LocalDate): List<Trip
     fun flush() {
         val n = (cluster.maxOfOrNull { it.second } ?: -1) + 1
         cluster.forEach { out += Triple(it.first, it.second, n) }
-        cluster = mutableListOf(); laneEnds.clear()
+        cluster = mutableListOf()
+        laneEnds.clear()
     }
     for (e in sorted) {
         if (clusterEnd != null && s(e) >= clusterEnd) flush()
         var lane = laneEnds.indexOfFirst { it <= s(e) }
-        if (lane == -1) { laneEnds += en(e); lane = laneEnds.lastIndex } else laneEnds[lane] = en(e)
+        if (lane == -1) {
+            laneEnds += en(e)
+            lane = laneEnds.lastIndex
+        } else {
+            laneEnds[lane] = en(e)
+        }
         cluster += e to lane
         clusterEnd = if (clusterEnd == null || en(e) > clusterEnd) en(e) else clusterEnd
     }

@@ -87,12 +87,12 @@ fun EventEditorSheet(
     calendars: List<DeviceCalendar>,
     onDismiss: () -> Unit,
     onSave: (EventDraft) -> Unit,
-    onCreateLocalCalendar: () -> Unit,
+    onCreateLocalCalendar: () -> Unit
 ) {
     val writable = calendars.filter { it.writable }
     var d by remember(initial) {
         mutableStateOf(
-            initial.copy(calendarId = initial.calendarId ?: writable.firstOrNull { it.visible }?.id ?: writable.firstOrNull()?.id),
+            initial.copy(calendarId = initial.calendarId ?: writable.firstOrNull { it.visible }?.id ?: writable.firstOrNull()?.id)
         )
     }
     // Pick up a calendar once one appears (e.g. after creating a local one).
@@ -109,34 +109,41 @@ fun EventEditorSheet(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .imePadding()
-                .padding(horizontal = 22.dp),
+                .padding(horizontal = 22.dp)
         ) {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 SheetHeaderButton("Cancel", primary = false, onClick = onDismiss)
                 Text(
                     if (d.eventId == null) "New event" else "Edit event",
                     style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 SheetHeaderButton("Save", primary = true, icon = Icons.Rounded.Check, enabled = canSave, onClick = { onSave(d) })
             }
             Spacer(Modifier.height(14.dp))
 
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 // Title: big, borderless, the one thing on the sheet that matters most.
                 Box(
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(26.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = .055f))
-                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                        .padding(horizontal = 20.dp, vertical = 18.dp)
                 ) {
                     if (d.title.isEmpty()) {
-                        Text("Add title", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f))
+                        Text(
+                            "Add title",
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f)
+                        )
                     }
                     BasicTextField(
                         value = d.title,
@@ -144,7 +151,7 @@ fun EventEditorSheet(
                         textStyle = MaterialTheme.typography.headlineMediumEmphasized.copy(color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
@@ -159,7 +166,7 @@ fun EventEditorSheet(
                             .clip(RoundedCornerShape(20.dp))
                             .elasticClickable { d = d.copy(allDay = !d.allDay) }
                             .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         SettingIcon(Icons.Outlined.WbSunny)
                         Spacer(Modifier.width(14.dp))
@@ -175,14 +182,19 @@ fun EventEditorSheet(
                     NavRow(Icons.Outlined.NotificationsNone, "Reminder", reminderLabel(d.reminderMinutes)) { picker = Picker.REMINDER }
                     val cal = calendars.firstOrNull { it.id == d.calendarId }
                     NavRow(
-                        Icons.Outlined.Event, "Calendar", cal?.let { it.name + if (it.account != it.name) " · ${it.account}" else "" } ?: "None",
-                        tint = cal?.let { Color(it.color) },
+                        Icons.Outlined.Event,
+                        "Calendar",
+                        cal?.let { it.name + if (it.account != it.name) " · ${it.account}" else "" } ?: "None",
+                        tint = cal?.let { Color(it.color) }
                     ) { if (writable.isNotEmpty()) picker = Picker.CALENDAR }
                 }
 
                 Group {
                     FieldRow(Icons.Outlined.LocationOn, "Add location", d.location) { d = d.copy(location = it) }
-                    FieldRow(Icons.AutoMirrored.Outlined.Notes, "Add notes", d.description, singleLine = false) { d = d.copy(description = it) }
+                    FieldRow(Icons.AutoMirrored.Outlined.Notes, "Add notes", d.description, singleLine = false) {
+                        d =
+                            d.copy(description = it)
+                    }
                 }
             }
         }
@@ -204,9 +216,10 @@ fun EventEditorSheet(
                         picker = null
                     }) { Text("OK") }
                 },
-                dismissButton = { TextButton(onClick = { picker = null }) { Text("Cancel") } },
+                dismissButton = { TextButton(onClick = { picker = null }) { Text("Cancel") } }
             ) { DatePicker(state = ds) }
         }
+
         Picker.START_TIME, Picker.END_TIME -> {
             val isStart = picker == Picker.START_TIME
             val current = (if (isStart) d.start else d.end).toLocalTime()
@@ -221,22 +234,31 @@ fun EventEditorSheet(
                         picker = null
                     }) { Text("OK") }
                 },
-                dismissButton = { TextButton(onClick = { picker = null }) { Text("Cancel") } },
+                dismissButton = { TextButton(onClick = { picker = null }) { Text("Cancel") } }
             ) { TimePicker(state = ts) }
         }
+
         Picker.REPEAT -> ChoicePickerDialog("Repeat", d.repeat, Repeat.entries, { it.label }, { picker = null }) {
-            d = d.copy(repeat = it); picker = null
+            d = d.copy(repeat = it)
+            picker = null
         }
+
         Picker.REMINDER -> ChoicePickerDialog("Reminder", d.reminderMinutes, REMINDER_CHOICES, ::reminderLabel, { picker = null }) {
-            d = d.copy(reminderMinutes = it); picker = null
+            d = d.copy(reminderMinutes = it)
+            picker = null
         }
+
         Picker.CALENDAR -> ChoicePickerDialog(
             "Calendar",
             writable.firstOrNull { it.id == d.calendarId },
             writable,
             { c -> c?.let { it.name + if (it.account != it.name) " · ${it.account}" else "" }.orEmpty() },
-            { picker = null },
-        ) { d = d.copy(calendarId = it?.id); picker = null }
+            { picker = null }
+        ) {
+            d = d.copy(calendarId = it?.id)
+            picker = null
+        }
+
         null -> Unit
     }
 }
@@ -257,29 +279,27 @@ private fun Group(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(vertical = 6.dp),
+            .padding(vertical = 6.dp)
     ) { content() }
 }
 
 @Composable
-private fun DateTimeRow(
-    label: String,
-    value: LocalDateTime,
-    allDay: Boolean,
-    h24: Boolean,
-    onDate: () -> Unit,
-    onTime: () -> Unit,
-) {
+private fun DateTimeRow(label: String, value: LocalDateTime, allDay: Boolean, h24: Boolean, onDate: () -> Unit, onTime: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(start = 74.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
         Pill(formatShortDate(value.toLocalDate()), onDate)
         AnimatedVisibility(
             !allDay,
             enter = expandHorizontally(spring(dampingRatio = .7f, stiffness = 500f)) + fadeIn(),
-            exit = shrinkHorizontally() + fadeOut(),
+            exit = shrinkHorizontally() + fadeOut()
         ) {
             Row {
                 Spacer(Modifier.width(8.dp))
@@ -298,7 +318,7 @@ private fun Pill(text: String, onClick: () -> Unit) {
             .background(MaterialTheme.colorScheme.primaryContainer)
             .elasticClickable(onClick = onClick)
             .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Text(text, style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.onPrimaryContainer)
     }
@@ -312,7 +332,7 @@ private fun NavRow(icon: ImageVector, title: String, value: String, tint: Color?
             .clip(RoundedCornerShape(20.dp))
             .elasticClickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         SettingIcon(icon, tint)
         Spacer(Modifier.width(14.dp))
@@ -328,7 +348,7 @@ private fun NavRow(icon: ImageVector, title: String, value: String, tint: Color?
 private fun FieldRow(icon: ImageVector, hint: String, value: String, singleLine: Boolean = true, onChange: (String) -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
+        verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
     ) {
         SettingIcon(icon)
         Spacer(Modifier.width(14.dp))
@@ -343,7 +363,7 @@ private fun FieldRow(icon: ImageVector, hint: String, value: String, singleLine:
                 textStyle = style,
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -356,13 +376,17 @@ private fun NoCalendarCard(onCreate: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(18.dp),
+            .padding(18.dp)
     ) {
-        Text("No calendar to save to", style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.onErrorContainer)
+        Text(
+            "No calendar to save to",
+            style = MaterialTheme.typography.titleMediumEmphasized,
+            color = MaterialTheme.colorScheme.onErrorContainer
+        )
         Text(
             "Add a Google account in system settings, or keep events on this phone only.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onErrorContainer,
+            color = MaterialTheme.colorScheme.onErrorContainer
         )
         Spacer(Modifier.height(10.dp))
         SheetHeaderButton("Create phone calendar", primary = true, onClick = onCreate)

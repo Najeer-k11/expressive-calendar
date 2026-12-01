@@ -33,7 +33,7 @@ internal class UpNextWidgetProvider : AsyncWidgetProvider() {
             setThemedBitmap(R.id.widget_image, R.id.widget_image_night) { dark -> draw(context, today, upcoming, w, h, dark) }
             setOnClickPendingIntent(
                 R.id.widget_root,
-                upcoming.firstOrNull()?.let { WidgetKit.openEvent(context, it) } ?: WidgetKit.openApp(context),
+                upcoming.firstOrNull()?.let { WidgetKit.openEvent(context, it) } ?: WidgetKit.openApp(context)
             )
         }
     }
@@ -56,29 +56,39 @@ internal class UpNextWidgetProvider : AsyncWidgetProvider() {
         val by = pad + badge / 2
         p.color = c.primary
         canvas.drawPath(WidgetKit.cookie(bx, by, badge / 2, 9), p)
-        p.typeface = f.bold; p.textSize = badge * .44f; p.color = c.onPrimary
+        p.typeface = f.bold
+        p.textSize = badge * .44f
+        p.color = c.onPrimary
         val num = today.dayOfMonth.toString()
         canvas.drawText(num, bx - p.measureText(num) / 2, by + p.textSize * .36f, p)
 
         val tx = pad + badge + dp(10f)
         val textW = w - tx - pad
-        p.typeface = f.bold; p.textSize = badge * .34f; p.color = c.onSurface
+        p.typeface = f.bold
+        p.textSize = badge * .34f
+        p.color = c.onSurface
         canvas.drawText(
             p.firstFitting(
                 textW,
                 today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()),
-                today.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+                today.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
             ),
-            tx, by - dp(2f), p,
+            tx,
+            by - dp(2f),
+            p
         )
-        p.typeface = f.medium; p.textSize = badge * .27f; p.color = c.primary
+        p.typeface = f.medium
+        p.textSize = badge * .27f
+        p.color = c.primary
         canvas.drawText(
             p.firstFitting(
                 textW,
                 today.month.getDisplayName(TextStyle.FULL, Locale.getDefault()),
-                today.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+                today.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
             ),
-            tx, by + p.textSize + dp(1f), p,
+            tx,
+            by + p.textSize + dp(1f),
+            p
         )
 
         // Event rows
@@ -86,9 +96,12 @@ internal class UpNextWidgetProvider : AsyncWidgetProvider() {
         val rowH = dp(46f)
         val gap = dp(6f)
         if (events.isEmpty()) {
-            p.typeface = f.medium; p.textSize = dp(14f); p.color = c.onSurfaceVariant
+            p.typeface = f.medium
+            p.textSize = dp(14f)
+            p.color = c.onSurfaceVariant
             canvas.drawText("Nothing coming up", pad + dp(4f), y + dp(20f), p)
-            p.typeface = f.regular; p.textSize = dp(12f)
+            p.typeface = f.regular
+            p.textSize = dp(12f)
             canvas.drawText(p.ellipsize("Enjoy the free time", w - pad * 2), pad + dp(4f), y + dp(38f), p)
             return bmp
         }
@@ -104,21 +117,31 @@ internal class UpNextWidgetProvider : AsyncWidgetProvider() {
             canvas.drawRoundRect(RectF(rect.left + dp(12f), y + dp(10f), rect.left + dp(12f) + pillW, y + rowH - dp(10f)), pillW, pillW, p)
             val x = rect.left + dp(24f)
             val maxW = rect.right - x - dp(14f)
-            p.typeface = f.medium; p.textSize = dp(14f); p.color = c.onSurface
+            p.typeface = f.medium
+            p.textSize = dp(14f)
+            p.color = c.onSurface
             canvas.drawText(p.ellipsize(e.title.ifBlank { "(No title)" }, maxW), x, y + dp(20f), p)
-            p.typeface = f.regular; p.textSize = dp(12f); p.color = c.onSurfaceVariant
+            p.typeface = f.regular
+            p.textSize = dp(12f)
+            p.color = c.onSurfaceVariant
             val day = if (e.start <= now) today else e.start.toLocalDate()
             // Longest wording first; narrow launcher grids fall back to the compact forms so the
             // time itself is never the part that gets cut off.
             val short = WidgetKit.shortDayName(day, today)
             val whenText = when {
-                e.start <= now && !e.allDay -> p.firstFitting(maxW, "Now · until ${WidgetKit.time(ctx, e.end)}", "Until ${WidgetKit.time(ctx, e.end)}")
+                e.start <= now && !e.allDay -> p.firstFitting(
+                    maxW,
+                    "Now · until ${WidgetKit.time(ctx, e.end)}",
+                    "Until ${WidgetKit.time(ctx, e.end)}"
+                )
+
                 e.allDay -> p.firstFitting(maxW, "${WidgetKit.dayName(day, today)} · All day", "$short All day".trim(), "All day")
+
                 else -> p.firstFitting(
                     maxW,
                     "${WidgetKit.dayName(day, today)} · ${WidgetKit.time(ctx, e.start)}",
                     "$short ${WidgetKit.time(ctx, e.start)}".trim(),
-                    WidgetKit.time(ctx, e.start),
+                    WidgetKit.time(ctx, e.start)
                 )
             }
             canvas.drawText(whenText, x, y + dp(36f), p)

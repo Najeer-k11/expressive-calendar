@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import app.expressivecalendar.R
 
-/**
+/*
  * The Material 3 Expressive type scale, driven off a single bundled variable font.
  *
  * ## Why one font and not two
@@ -70,25 +70,20 @@ private fun googleSansFlex(opticalSize: Float): FontFamily = familyCache.getOrPu
                 weight = FontWeight(w),
                 variationSettings = FontVariation.Settings(
                     FontVariation.weight(w),
-                    FontVariation.Setting("opsz", opsz),
-                ),
+                    FontVariation.Setting("opsz", opsz)
+                )
             )
-        },
+        }
     )
 }
 
 /** Builds one style with its optical size locked to its point size, per the spec's tokens. */
-private fun style(
-    size: Int,
-    lineHeight: Int,
-    weight: Int,
-    tracking: Double = 0.0,
-): TextStyle = TextStyle(
+private fun style(size: Int, lineHeight: Int, weight: Int, tracking: Double = 0.0): TextStyle = TextStyle(
     fontFamily = googleSansFlex(size.toFloat()),
     fontWeight = FontWeight(weight),
     fontSize = size.sp,
     lineHeight = lineHeight.sp,
-    letterSpacing = tracking.sp,
+    letterSpacing = tracking.sp
 )
 
 private val REGULAR = 400
@@ -132,6 +127,5 @@ fun calendarTypography(): Typography = Typography().copy(
     bodySmallEmphasized = style(12, 16, MEDIUM, tracking = 0.1),
     labelLargeEmphasized = style(14, 20, BOLD),
     labelMediumEmphasized = style(12, 16, BOLD, tracking = 0.1),
-    labelSmallEmphasized = style(11, 16, BOLD, tracking = 0.1),
+    labelSmallEmphasized = style(11, 16, BOLD, tracking = 0.1)
 )
-

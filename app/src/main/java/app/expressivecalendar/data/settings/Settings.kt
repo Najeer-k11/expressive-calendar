@@ -30,7 +30,7 @@ data class CalendarSettings(
     val hiddenCalendarIds: Set<Long> = emptySet(),
     val showWeekNumbers: Boolean = false,
     /** Show reminder notifications ourselves; null = automatic (on unless another calendar app does). */
-    val eventNotifications: Boolean? = null,
+    val eventNotifications: Boolean? = null
 ) {
     /** The countries to show holidays for, alphabetical by display name. */
     val effectiveCountries: List<String>
@@ -41,7 +41,7 @@ data class ThemeSettings(
     val dynamicColor: Boolean = true,
     val palette: Palette = Palette.CONCEPT,
     val darkMode: DarkMode = DarkMode.SYSTEM,
-    val amoledBlack: Boolean = false,
+    val amoledBlack: Boolean = false
 )
 
 enum class DarkMode(val label: String) { SYSTEM("System"), LIGHT("Light"), DARK("Dark") }
@@ -88,6 +88,7 @@ class SettingsStore(private val context: Context) {
         val view = stringPreferencesKey("default_view")
         val reminder = intPreferencesKey("default_reminder")
         val showHolidays = booleanPreferencesKey("show_holidays")
+
         /** Pre-0.2.0 single-country setting; read once as a fallback, then replaced. */
         val legacyCountry = stringPreferencesKey("holiday_country")
         val countries = stringSetPreferencesKey("holiday_countries")
@@ -102,7 +103,7 @@ class SettingsStore(private val context: Context) {
                 dynamicColor = p[K.dynamic] ?: true,
                 palette = p[K.palette].enumOr(Palette.CONCEPT),
                 darkMode = p[K.dark].enumOr(DarkMode.SYSTEM),
-                amoledBlack = p[K.amoled] ?: false,
+                amoledBlack = p[K.amoled] ?: false
             ),
             weekStart = p[K.weekStart].enumOr(WeekStart.SYSTEM),
             defaultView = p[K.view].enumOr(CalendarView.MONTH),
@@ -111,7 +112,7 @@ class SettingsStore(private val context: Context) {
             holidayCountries = p[K.countries] ?: p[K.legacyCountry]?.let { setOf(it) } ?: emptySet(),
             hiddenCalendarIds = p[K.hidden].orEmpty().mapNotNull { it.toLongOrNull() }.toSet(),
             showWeekNumbers = p[K.weekNumbers] ?: false,
-            eventNotifications = p[K.notifications],
+            eventNotifications = p[K.notifications]
         )
     }
 

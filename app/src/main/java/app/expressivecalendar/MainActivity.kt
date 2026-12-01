@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
         vm.openEvent(
             id,
             intent!!.getLongExtra(ReminderNotifications.EXTRA_BEGIN, 0L),
-            intent.getBooleanExtra(ReminderNotifications.EXTRA_ALL_DAY, false),
+            intent.getBooleanExtra(ReminderNotifications.EXTRA_ALL_DAY, false)
         )
         intent.removeExtra(ReminderNotifications.EXTRA_EVENT_ID)
     }

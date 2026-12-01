@@ -13,8 +13,7 @@ class IcsTest {
     private val berlin = ZoneId.of("Europe/Berlin")
     private fun at(zone: ZoneId, y: Int, mo: Int, d: Int, h: Int, mi: Int = 0) =
         LocalDateTime.of(y, mo, d, h, mi).atZone(zone).toInstant().toEpochMilli()
-    private fun day(y: Int, mo: Int, d: Int) =
-        LocalDate.of(y, mo, d).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    private fun day(y: Int, mo: Int, d: Int) = LocalDate.of(y, mo, d).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
     @Test fun roundTripKeepsEverything() {
         val events = listOf(
@@ -23,17 +22,24 @@ class IcsTest {
                 location = "Room 4, floor 2", description = "Bring\\notes",
                 start = at(berlin, 2026, 3, 2, 10), end = at(berlin, 2026, 3, 2, 11),
                 timeZone = "Europe/Berlin", rrule = "FREQ=WEEKLY;BYDAY=MO",
-                exdates = listOf(at(berlin, 2026, 3, 16, 10)), reminders = listOf(10, 0),
+                exdates = listOf(at(berlin, 2026, 3, 16, 10)), reminders = listOf(10, 0)
             ),
             IcsEvent(
-                uid = "b@x", title = "Holiday trip", allDay = true,
-                start = day(2026, 7, 1), end = day(2026, 7, 4), reminders = listOf(1440),
+                uid = "b@x",
+                title = "Holiday trip",
+                allDay = true,
+                start = day(2026, 7, 1),
+                end = day(2026, 7, 4),
+                reminders = listOf(1440)
             ),
             IcsEvent(
-                uid = "a@x", title = "Team sync (moved)", start = at(berlin, 2026, 3, 10, 14),
-                end = at(berlin, 2026, 3, 10, 15), timeZone = "Europe/Berlin",
-                recurrenceId = at(berlin, 2026, 3, 9, 10),
-            ),
+                uid = "a@x",
+                title = "Team sync (moved)",
+                start = at(berlin, 2026, 3, 10, 14),
+                end = at(berlin, 2026, 3, 10, 15),
+                timeZone = "Europe/Berlin",
+                recurrenceId = at(berlin, 2026, 3, 9, 10)
+            )
         )
         val parsed = Ics.parse(Ics.write(events), ZoneId.of("Asia/Kolkata"))
         assertEquals(events.map { it.copy(reminders = it.reminders.sorted()) }, parsed.map { it.copy(reminders = it.reminders.sorted()) })
@@ -41,7 +47,18 @@ class IcsTest {
 
     @Test fun repeatingEventsStayOnWallClockAcrossDst() {
         // 10:00 Berlin in winter; written as TZID + local time, not as a UTC instant.
-        val ics = Ics.write(listOf(IcsEvent(uid = "w", title = "Standup", start = at(berlin, 2026, 1, 5, 10), end = at(berlin, 2026, 1, 5, 10, 15), timeZone = "Europe/Berlin", rrule = "FREQ=DAILY")))
+        val ics = Ics.write(
+            listOf(
+                IcsEvent(
+                    uid = "w",
+                    title = "Standup",
+                    start = at(berlin, 2026, 1, 5, 10),
+                    end = at(berlin, 2026, 1, 5, 10, 15),
+                    timeZone = "Europe/Berlin",
+                    rrule = "FREQ=DAILY"
+                )
+            )
+        )
         assertTrue("DTSTART;TZID=Europe/Berlin:20260105T100000" in ics, ics)
     }
 
@@ -127,9 +144,9 @@ class IcsTest {
             listOf(
                 series.copy(exdates = listOf(86_400_000L)),
                 moved.copy(uid = "s/86400000", recurrenceId = null),
-                orphan.copy(uid = "o/1", recurrenceId = null),
+                orphan.copy(uid = "o/1", recurrenceId = null)
             ),
-            out,
+            out
         )
     }
 

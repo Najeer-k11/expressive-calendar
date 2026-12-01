@@ -46,7 +46,7 @@ internal class WeekWidgetProvider : AsyncWidgetProvider() {
         holidays: Map<LocalDate, List<Holiday>>,
         w: Int,
         h: Int,
-        dark: Boolean,
+        dark: Boolean
     ): Bitmap {
         val c = WidgetKit.colors(ctx, dark)
         val f = WidgetKit.fonts(ctx)
@@ -84,10 +84,15 @@ internal class WeekWidgetProvider : AsyncWidgetProvider() {
                 else -> c.onSurface
             }
             val cx = (l + r) / 2
-            p.typeface = f.medium; p.textSize = dp(11f); p.color = fg; p.alpha = 200
+            p.typeface = f.medium
+            p.textSize = dp(11f)
+            p.color = fg
+            p.alpha = 200
             val wd = d.dayOfWeek.getDisplayName(TextStyle.SHORT, loc).take(2)
             canvas.drawText(wd, cx - p.measureText(wd) / 2, chipTop + dp(21f), p)
-            p.alpha = 255; p.typeface = f.bold; p.textSize = dp(17f)
+            p.alpha = 255
+            p.typeface = f.bold
+            p.textSize = dp(17f)
             val num = d.dayOfMonth.toString()
             canvas.drawText(num, cx - p.measureText(num) / 2, chipTop + dp(42f), p)
             if (events.any { d in it.firstDay..it.lastDay }) {
@@ -98,17 +103,23 @@ internal class WeekWidgetProvider : AsyncWidgetProvider() {
         // Today's events
         var y = chipTop + chipH + dp(12f)
         val todays = events.filter { today in it.firstDay..it.lastDay }
-        p.typeface = f.bold; p.textSize = dp(13f); p.color = c.primary
+        p.typeface = f.bold
+        p.textSize = dp(13f)
+        p.color = c.primary
         canvas.drawText("Today", pad + dp(4f), y + dp(12f), p)
         val holidayNames = holidays[today].orEmpty().joinToString { it.name }
         if (holidayNames.isNotEmpty()) {
             val x0 = pad + dp(4f) + p.measureText("Today") + dp(8f)
-            p.typeface = f.medium; p.textSize = dp(12f); p.color = c.onSurfaceVariant
+            p.typeface = f.medium
+            p.textSize = dp(12f)
+            p.color = c.onSurfaceVariant
             canvas.drawText(p.ellipsize("· $holidayNames", w - x0 - pad), x0, y + dp(12f), p)
         }
         y += dp(20f)
         if (todays.isEmpty()) {
-            p.typeface = f.regular; p.textSize = dp(13f); p.color = c.onSurfaceVariant
+            p.typeface = f.regular
+            p.textSize = dp(13f)
+            p.color = c.onSurfaceVariant
             canvas.drawText(if (holidayNames.isEmpty()) "No events · a free day" else "No events", pad + dp(4f), y + dp(14f), p)
             return bmp
         }
@@ -118,17 +129,23 @@ internal class WeekWidgetProvider : AsyncWidgetProvider() {
             if (y + rowH > h - pad) break
             // Leave room for a "+n more" line if this can't be the last row.
             if (remaining > 1 && y + rowH * 2 > h - pad) {
-                p.typeface = f.medium; p.textSize = dp(12f); p.color = c.primary
+                p.typeface = f.medium
+                p.textSize = dp(12f)
+                p.color = c.primary
                 canvas.drawText("+$remaining more", pad + dp(4f), y + dp(16f), p)
                 break
             }
             p.color = e.color or 0xFF000000.toInt()
             canvas.drawRoundRect(RectF(pad + dp(4f), y + dp(5f), pad + dp(9f), y + rowH - dp(5f)), dp(3f), dp(3f), p)
             val time = WidgetKit.timeOn(ctx, e, today)
-            p.typeface = f.regular; p.textSize = dp(12f); p.color = c.onSurfaceVariant
+            p.typeface = f.regular
+            p.textSize = dp(12f)
+            p.color = c.onSurfaceVariant
             val timeW = p.measureText(time)
             canvas.drawText(time, w - pad - timeW - dp(4f), y + dp(19f), p)
-            p.typeface = f.medium; p.textSize = dp(14f); p.color = c.onSurface
+            p.typeface = f.medium
+            p.textSize = dp(14f)
+            p.color = c.onSurface
             canvas.drawText(p.ellipsize(e.title.ifBlank { "(No title)" }, w - pad * 2 - dp(28f) - timeW), pad + dp(16f), y + dp(19f), p)
             y += rowH
         }

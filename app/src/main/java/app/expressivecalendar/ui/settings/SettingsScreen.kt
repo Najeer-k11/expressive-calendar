@@ -150,7 +150,7 @@ fun SettingsScreen(
     onReadIcs: suspend (Uri) -> Result<List<IcsEvent>>,
     onImport: suspend (List<IcsEvent>, Long) -> Result<ImportResult>,
     onCreateLocalCalendar: () -> Unit,
-    onBack: () -> Unit,
+    onBack: () -> Unit
 ) {
     var page by rememberSaveable { mutableStateOf(SettingsPage.HOME) }
     BackHandler(enabled = page != SettingsPage.HOME) { page = SettingsPage.HOME }
@@ -165,31 +165,34 @@ fun SettingsScreen(
                     slideOutHorizontally(tween(320, easing = FastOutSlowInEasing)) { it }
             }
         },
-        label = "settingsPage",
+        label = "settingsPage"
     ) { current ->
         when (current) {
             SettingsPage.COUNTRIES -> HolidayCountriesScreen(
                 countries = countries,
                 selected = settings.holidayCountries,
                 onChange = { codes -> onChange { it.copy(holidayCountries = codes) } },
-                onBack = { page = SettingsPage.HOME },
+                onBack = { page = SettingsPage.HOME }
             )
+
             SettingsPage.BACKUP -> BackupScreen(
                 calendars = calendars,
                 onExport = onExport,
                 onRead = onReadIcs,
                 onImport = onImport,
                 onCreateLocalCalendar = onCreateLocalCalendar,
-                onBack = { page = SettingsPage.HOME },
+                onBack = { page = SettingsPage.HOME }
             )
+
             SettingsPage.WIDGETS -> WidgetsScreen(onBack = { page = SettingsPage.HOME })
+
             SettingsPage.HOME -> SettingsHome(
                 settings, calendars, holidayStatus, notificationsOn, otherReminderApp,
                 onNotificationsChange, onChange, onRefreshHolidays,
                 onOpenCountries = { page = SettingsPage.COUNTRIES },
                 onOpenBackup = { page = SettingsPage.BACKUP },
                 onOpenWidgets = { page = SettingsPage.WIDGETS },
-                onBack = onBack,
+                onBack = onBack
             )
         }
     }
@@ -210,7 +213,7 @@ private fun SettingsHome(
     onOpenCountries: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenWidgets: () -> Unit,
-    onBack: () -> Unit,
+    onBack: () -> Unit
 ) {
     val dark = when (settings.theme.darkMode) {
         DarkMode.SYSTEM -> isSystemInDarkTheme()
@@ -222,13 +225,13 @@ private fun SettingsHome(
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         Row(
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 "Settings",
                 style = MaterialTheme.typography.displaySmallEmphasized,
                 color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onBack) {
                 Icon(Icons.Rounded.Close, "Close settings", tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -239,7 +242,7 @@ private fun SettingsHome(
             Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 20.dp)
         ) {
             Spacer(Modifier.height(12.dp))
             MonthPreview(settings.weekStart, settings.showWeekNumbers)
@@ -249,7 +252,7 @@ private fun SettingsHome(
                 dynamic = settings.theme.dynamicColor,
                 selected = settings.theme.palette,
                 onDynamic = { onChange { it.copy(theme = it.theme.copy(dynamicColor = true)) } },
-                onSelect = { p -> onChange { it.copy(theme = it.theme.copy(palette = p, dynamicColor = false)) } },
+                onSelect = { p -> onChange { it.copy(theme = it.theme.copy(palette = p, dynamicColor = false)) } }
             )
 
             Spacer(Modifier.height(20.dp))
@@ -264,7 +267,7 @@ private fun SettingsHome(
                         DarkMode.LIGHT -> Icons.Rounded.LightMode
                         DarkMode.DARK -> Icons.Rounded.DarkMode
                     }
-                },
+                }
             ) { mode -> onChange { it.copy(theme = it.theme.copy(darkMode = mode)) } }
             ToggleLine("Pure black", "True black surfaces in dark mode", settings.theme.amoledBlack) { v ->
                 onChange { it.copy(theme = it.theme.copy(amoledBlack = v)) }
@@ -275,7 +278,7 @@ private fun SettingsHome(
             ConnectedChoice(
                 options = WeekStart.entries,
                 value = settings.weekStart,
-                label = { if (it == WeekStart.SYSTEM) "Auto" else it.label.take(3) },
+                label = { if (it == WeekStart.SYSTEM) "Auto" else it.label.take(3) }
             ) { v -> onChange { it.copy(weekStart = v) } }
             Spacer(Modifier.height(18.dp))
             Label("Opens on")
@@ -290,7 +293,7 @@ private fun SettingsHome(
                         CalendarView.WEEK -> Icons.Outlined.CalendarViewWeek
                         CalendarView.DAY -> Icons.Outlined.CalendarViewDay
                     }
-                },
+                }
             ) { v -> onChange { it.copy(defaultView = v) } }
             ToggleLine("Week numbers", "ISO weeks beside the month", settings.showWeekNumbers) { v ->
                 onChange { it.copy(showWeekNumbers = v) }
@@ -303,13 +306,16 @@ private fun SettingsHome(
                 "Reminder notifications",
                 when {
                     notificationsOn -> "Alert me when a reminder is due"
+
                     settings.eventNotifications ?: (otherReminderApp == null) ->
                         "Notifications are blocked · tap to allow"
+
                     otherReminderApp != null -> "Off · another app ($otherReminderApp) shows them"
+
                     else -> "Reminders are saved but won't alert"
                 },
                 notificationsOn,
-                onNotificationsChange,
+                onNotificationsChange
             )
 
             Spacer(Modifier.height(8.dp))
@@ -325,26 +331,26 @@ private fun SettingsHome(
                 settings.effectiveCountries.joinToString("  ") { flagEmoji(it) } + "  " +
                     settings.effectiveCountries.joinToString { countryName(it) } +
                     if (settings.holidayCountries.isEmpty()) " · automatic" else "",
-                settings.showHolidays,
+                settings.showHolidays
             ) { v -> onChange { it.copy(showHolidays = v) } }
             AnimatedVisibility(
                 settings.showHolidays,
                 enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
+                exit = shrinkVertically() + fadeOut()
             ) {
                 Column {
                     ValueLine(
                         if (settings.effectiveCountries.size > 1) "Countries" else "Country",
                         settings.effectiveCountries.singleOrNull()?.let { countryName(it) }
                             ?: "${settings.effectiveCountries.size} countries",
-                        onClick = onOpenCountries,
+                        onClick = onOpenCountries
                     )
                     HolidayRefreshLine(
                         status = holidayStatus,
                         automatic = settings.holidayCountries.isEmpty(),
                         onRefresh = onRefreshHolidays,
                         onChooseCountries = onOpenCountries,
-                        onUseDeviceRegion = { onChange { it.copy(holidayCountries = emptySet()) } },
+                        onUseDeviceRegion = { onChange { it.copy(holidayCountries = emptySet()) } }
                     )
                 }
             }
@@ -382,7 +388,7 @@ private fun Label(text: String) {
         text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(bottom = 8.dp),
+        modifier = Modifier.padding(bottom = 8.dp)
     )
 }
 
@@ -391,7 +397,12 @@ private fun LabelWithValue(label: String, value: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Label(label)
         Spacer(Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 8.dp))
+        Text(
+            value,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
     }
 }
 
@@ -405,13 +416,13 @@ private fun <T> ConnectedChoice(
     value: T,
     label: (T) -> String,
     icon: ((T) -> ImageVector)? = null,
-    onSelect: (T) -> Unit,
+    onSelect: (T) -> Unit
 ) {
     // With four or more options there's only room for the icon on the chosen one.
     val iconOnlyWhenChecked = options.size > 3
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
     ) {
         options.forEachIndexed { i, option ->
             val checked = option == value
@@ -427,7 +438,7 @@ private fun <T> ConnectedChoice(
                     options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
-                contentPadding = PaddingValues(horizontal = 6.dp),
+                contentPadding = PaddingValues(horizontal = 6.dp)
             ) {
                 if (icon != null && (checked || !iconOnlyWhenChecked)) {
                     Icon(icon(option), null, Modifier.size(18.dp))
@@ -456,7 +467,7 @@ private fun ReminderStrip(value: Int, onSelect: (Int) -> Unit) {
     LazyRow(
         state = rememberLazyListState(initialFirstVisibleItemIndex = start),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
     ) {
         items(REMINDER_CHOICES) { m ->
             val checked = m == value
@@ -466,13 +477,13 @@ private fun ReminderStrip(value: Int, onSelect: (Int) -> Unit) {
                 modifier = Modifier.height(44.dp),
                 // Pills throughout; the press squashes them slightly for the expressive bounce.
                 shapes = ToggleButtonShapes(CircleShape, RoundedCornerShape(14.dp), CircleShape),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp)
             ) {
                 if (checked) {
                     Icon(
                         if (m < 0) Icons.Rounded.NotificationsOff else Icons.Rounded.NotificationsActive,
                         null,
-                        Modifier.size(18.dp),
+                        Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(6.dp))
                 }
@@ -489,7 +500,7 @@ private fun CalendarChips(calendars: List<DeviceCalendar>, hidden: Set<Long>, on
         Text(
             "No calendars on this phone yet. Add an account in system settings, or create one when you add your first event.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         return
     }
@@ -513,13 +524,13 @@ private fun CalendarChips(calendars: List<DeviceCalendar>, hidden: Set<Long>, on
                             Box(
                                 Modifier.size(20.dp).clip(if (shown) MaterialShapes.Cookie4Sided.toShape() else CircleShape)
                                     .background(if (shown) accent else accent.copy(alpha = .35f)),
-                                contentAlignment = Alignment.Center,
+                                contentAlignment = Alignment.Center
                             ) {
                                 if (shown) Icon(Icons.Rounded.Check, null, Modifier.size(14.dp), tint = Color.White)
                             }
                         },
                         shape = CircleShape,
-                        modifier = Modifier.height(40.dp),
+                        modifier = Modifier.height(40.dp)
                     )
                 }
             }
@@ -534,7 +545,7 @@ private fun HolidayRefreshLine(
     automatic: Boolean,
     onRefresh: () -> Unit,
     onChooseCountries: () -> Unit,
-    onUseDeviceRegion: () -> Unit,
+    onUseDeviceRegion: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
     val spin = remember { Animatable(0f) }
@@ -545,7 +556,7 @@ private fun HolidayRefreshLine(
             Text(
                 status ?: "Downloaded once a month, kept for offline use",
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (status != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (status != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         Spacer(Modifier.width(12.dp))
@@ -554,11 +565,15 @@ private fun HolidayRefreshLine(
                 leadingButton = {
                     SplitButtonDefaults.TonalLeadingButton(onClick = {
                         onRefresh()
-                        scope.launch { spin.snapTo(0f); spin.animateTo(360f, spring(dampingRatio = .6f, stiffness = 120f)) }
+                        scope.launch {
+                            spin.snapTo(0f)
+                            spin.animateTo(360f, spring(dampingRatio = .6f, stiffness = 120f))
+                        }
                     }) {
                         Icon(
-                            Icons.Rounded.Refresh, null,
-                            Modifier.size(SplitButtonDefaults.LeadingIconSize).graphicsLayer { rotationZ = spin.value },
+                            Icons.Rounded.Refresh,
+                            null,
+                            Modifier.size(SplitButtonDefaults.LeadingIconSize).graphicsLayer { rotationZ = spin.value }
                         )
                         Spacer(Modifier.width(6.dp))
                         Text("Refresh", style = MaterialTheme.typography.labelLargeEmphasized)
@@ -568,23 +583,30 @@ private fun HolidayRefreshLine(
                     val turn by animateFloatAsState(if (menu) 180f else 0f, spring(dampingRatio = .6f), label = "menuArrow")
                     SplitButtonDefaults.TonalTrailingButton(checked = menu, onCheckedChange = { menu = it }) {
                         Icon(
-                            Icons.Rounded.KeyboardArrowDown, "Holiday options",
-                            Modifier.size(SplitButtonDefaults.TrailingIconSize).graphicsLayer { rotationZ = turn },
+                            Icons.Rounded.KeyboardArrowDown,
+                            "Holiday options",
+                            Modifier.size(SplitButtonDefaults.TrailingIconSize).graphicsLayer { rotationZ = turn }
                         )
                     }
-                },
+                }
             )
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(20.dp)) {
                 DropdownMenuItem(
                     text = { Text("Choose countries") },
                     leadingIcon = { Icon(Icons.Outlined.Public, null) },
-                    onClick = { menu = false; onChooseCountries() },
+                    onClick = {
+                        menu = false
+                        onChooseCountries()
+                    }
                 )
                 DropdownMenuItem(
                     text = { Text(if (automatic) "Using device region" else "Use device region") },
                     leadingIcon = { Icon(Icons.Outlined.MyLocation, null) },
                     enabled = !automatic,
-                    onClick = { menu = false; onUseDeviceRegion() },
+                    onClick = {
+                        menu = false
+                        onUseDeviceRegion()
+                    }
                 )
             }
         }
@@ -599,7 +621,7 @@ private fun ToggleLine(title: String, subtitle: String?, checked: Boolean, onCha
             .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) { onChange(!checked) }
             .semantics(mergeDescendants = true) { role = Role.Switch }
             .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -615,9 +637,9 @@ private fun ToggleLine(title: String, subtitle: String?, checked: Boolean, onCha
                 Icon(
                     if (checked) Icons.Rounded.Check else Icons.Rounded.Close,
                     null,
-                    Modifier.size(SwitchDefaults.IconSize),
+                    Modifier.size(SwitchDefaults.IconSize)
                 )
-            },
+            }
         )
     }
 }
@@ -629,9 +651,14 @@ private fun ValueLine(title: String, value: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp, onClick = onClick)
             .padding(vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
         Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
     }
@@ -650,9 +677,12 @@ private fun AboutBlock() {
             .fillMaxWidth()
             .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) { open = !open }
             .padding(vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(40.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(cs.primaryContainer), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(40.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(cs.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
             Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(20.dp), tint = cs.onPrimaryContainer)
         }
         Spacer(Modifier.width(14.dp))
@@ -675,7 +705,7 @@ private fun AboutBlock() {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
                 .background(cs.surfaceContainer)
-                .padding(18.dp),
+                .padding(18.dp)
         )
     }
 }
@@ -697,13 +727,13 @@ private fun MonthPreview(weekStart: WeekStart, weekNumbers: Boolean) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(32.dp))
             .background(cs.primaryContainer)
-            .padding(horizontal = 18.dp, vertical = 16.dp),
+            .padding(horizontal = 18.dp, vertical = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 today.month.getDisplayName(TextStyle.FULL, Locale.getDefault()),
                 style = MaterialTheme.typography.headlineSmallEmphasized,
-                color = cs.onPrimaryContainer,
+                color = cs.onPrimaryContainer
             )
             Spacer(Modifier.width(8.dp))
             Text("${today.year}", style = MaterialTheme.typography.titleMedium, color = cs.onPrimaryContainer.copy(alpha = .6f))
@@ -719,7 +749,7 @@ private fun MonthPreview(weekStart: WeekStart, weekNumbers: Boolean) {
                     style = MaterialTheme.typography.labelMedium,
                     color = cs.onPrimaryContainer.copy(alpha = .65f),
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
             }
         }
@@ -732,7 +762,7 @@ private fun MonthPreview(weekStart: WeekStart, weekNumbers: Boolean) {
                         "${weekFirst.plusDays(3).get(WeekFields.ISO.weekOfWeekBasedYear())}",
                         style = MaterialTheme.typography.labelSmall,
                         color = cs.primary,
-                        modifier = Modifier.width(26.dp),
+                        modifier = Modifier.width(26.dp)
                     )
                 }
                 repeat(7) { c ->
@@ -748,7 +778,7 @@ private fun MonthPreview(weekStart: WeekStart, weekNumbers: Boolean) {
                                 isToday -> cs.onPrimary
                                 inMonth -> cs.onPrimaryContainer
                                 else -> cs.onPrimaryContainer.copy(alpha = .3f)
-                            },
+                            }
                         )
                     }
                 }
@@ -760,35 +790,39 @@ private fun MonthPreview(weekStart: WeekStart, weekNumbers: Boolean) {
 private val SwatchShapes = listOf(
     MaterialShapes.Cookie9Sided, MaterialShapes.Sunny, MaterialShapes.Clover4Leaf, MaterialShapes.Pentagon,
     MaterialShapes.Cookie7Sided, MaterialShapes.SoftBurst, MaterialShapes.Gem, MaterialShapes.Flower,
-    MaterialShapes.Cookie12Sided, MaterialShapes.Puffy,
+    MaterialShapes.Cookie12Sided, MaterialShapes.Puffy
 )
 
 /** Colour themes as a strip of expressive shapes; the chosen one grows and spins into place. */
 @Composable
-private fun PaletteShapes(
-    dark: Boolean,
-    dynamic: Boolean,
-    selected: Palette,
-    onDynamic: () -> Unit,
-    onSelect: (Palette) -> Unit,
-) {
+private fun PaletteShapes(dark: Boolean, dynamic: Boolean, selected: Palette, onDynamic: () -> Unit, onSelect: (Palette) -> Unit) {
     val context = LocalContext.current
     val wallpaper = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (dark) androidx.compose.material3.dynamicDarkColorScheme(context)
-        else androidx.compose.material3.dynamicLightColorScheme(context)
-    } else null
+        if (dark) {
+            androidx.compose.material3.dynamicDarkColorScheme(context)
+        } else {
+            androidx.compose.material3.dynamicLightColorScheme(context)
+        }
+    } else {
+        null
+    }
     val shapes = SwatchShapes.map { it.toShape() }
 
     val name = if (dynamic && wallpaper != null) "Wallpaper" else selected.displayName
     Row(verticalAlignment = Alignment.CenterVertically) {
         Label("Colour")
         Spacer(Modifier.weight(1f))
-        Text(name, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 8.dp))
+        Text(
+            name,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
     }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         var i = 0
         if (wallpaper != null) {
@@ -804,7 +838,11 @@ private fun PaletteShapes(
 @Composable
 private fun ShapeSwatch(name: String, color: Color, ring: Color, shape: Shape, selected: Boolean, onClick: () -> Unit) {
     val scale by animateFloatAsState(if (selected) 1f else 0.78f, spring(Spring.DampingRatioMediumBouncy), label = "swatchScale")
-    val turn by animateFloatAsState(if (selected) 60f else 0f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow), label = "swatchTurn")
+    val turn by animateFloatAsState(
+        if (selected) 60f else 0f,
+        spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow),
+        label = "swatchTurn"
+    )
     Box(
         Modifier
             .size(58.dp)
@@ -814,15 +852,19 @@ private fun ShapeSwatch(name: String, color: Color, ring: Color, shape: Shape, s
                 role = Role.RadioButton
             }
             .elasticClickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         if (selected) Box(Modifier.size(58.dp).graphicsLayer { rotationZ = turn }.clip(shape).background(ring))
         Box(
             Modifier
                 .size(46.dp)
-                .graphicsLayer { scaleX = scale; scaleY = scale; rotationZ = turn }
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    rotationZ = turn
+                }
                 .clip(shape)
-                .background(color),
+                .background(color)
         )
         if (selected) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(22.dp))
     }

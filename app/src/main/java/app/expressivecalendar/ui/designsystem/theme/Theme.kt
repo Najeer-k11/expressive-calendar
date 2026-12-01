@@ -44,10 +44,7 @@ import app.expressivecalendar.data.settings.ThemeSettings
  * falls back to one of the [Palette] entries.
  */
 @Composable
-fun CalendarTheme(
-    settings: ThemeSettings = ThemeSettings(),
-    content: @Composable () -> Unit,
-) {
+fun CalendarTheme(settings: ThemeSettings = ThemeSettings(), content: @Composable () -> Unit) {
     val dark = when (settings.darkMode) {
         DarkMode.SYSTEM -> isSystemInDarkTheme()
         DarkMode.LIGHT -> false
@@ -58,7 +55,9 @@ fun CalendarTheme(
     val base = when {
         settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+
         dark -> settings.palette.dark
+
         else -> settings.palette.light
     }
     val amoled = dark && settings.amoledBlack
@@ -86,7 +85,7 @@ fun CalendarTheme(
         // Without this, `Surface` composites `surfaceTint` over its container as elevation rises,
         // quietly painting grey back over a pure-black AMOLED background, which is the one thing
         // the setting exists to prevent.
-        LocalTonalElevationEnabled provides !amoled,
+        LocalTonalElevationEnabled provides !amoled
     ) {
         MaterialExpressiveTheme(
             colorScheme = scheme,
@@ -95,7 +94,7 @@ fun CalendarTheme(
             // to do than usual, since every screen here has something in continuous motion.
             motionScheme = MotionScheme.expressive(),
             typography = remember { calendarTypography() },
-            content = content,
+            content = content
         )
     }
 }
@@ -115,5 +114,5 @@ fun ColorScheme.toAmoledBlack(): ColorScheme = copy(
     surfaceContainerLowest = Color.Black,
     surfaceContainerLow = Color(0xFF0A0A0A),
     surfaceContainer = Color(0xFF141018),
-    scrim = Color.Black,
+    scrim = Color.Black
 )

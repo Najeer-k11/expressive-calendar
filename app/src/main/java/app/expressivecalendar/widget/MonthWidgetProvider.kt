@@ -76,9 +76,11 @@ class MonthWidgetProvider : AppWidgetProvider() {
                             setOnClickPendingIntent(
                                 R.id.widget_root,
                                 PendingIntent.getActivity(
-                                    context, 0, Intent(context, MainActivity::class.java),
-                                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                                ),
+                                    context,
+                                    0,
+                                    Intent(context, MainActivity::class.java),
+                                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                                )
                             )
                         }
                         manager.updateAppWidget(id, views)
@@ -95,7 +97,7 @@ class MonthWidgetProvider : AppWidgetProvider() {
         val firstDay: DayOfWeek,
         val eventDays: Set<LocalDate>,
         val publicHolidays: Set<LocalDate>,
-        val observances: Set<LocalDate>,
+        val observances: Set<LocalDate>
     )
 
     private suspend fun load(context: Context): Data {
@@ -104,20 +106,32 @@ class MonthWidgetProvider : AppWidgetProvider() {
         val from = month.atDay(1).minusDays(7)
         val to = month.plusMonths(1).atDay(1).plusDays(14)
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
-        val eventDays = if (!granted) emptySet() else runCatching {
-            CalendarRepository(context).instances(from, to)
-                .filter { it.calendarId !in settings.hiddenCalendarIds }
-                .flatMap { e -> generateSequence(maxOf(e.firstDay, from)) { it.plusDays(1) }.takeWhile { !it.isAfter(minOf(e.lastDay, to)) }.toList() }
-                .toSet()
-        }.getOrDefault(emptySet())
-        val holidays = if (!settings.showHolidays) emptyList() else {
+        val eventDays = if (!granted) {
+            emptySet()
+        } else {
+            runCatching {
+                CalendarRepository(context).instances(from, to)
+                    .filter { it.calendarId !in settings.hiddenCalendarIds }
+                    .flatMap { e ->
+                        generateSequence(maxOf(e.firstDay, from)) {
+                            it.plusDays(1)
+                        }.takeWhile { !it.isAfter(minOf(e.lastDay, to)) }.toList()
+                    }
+                    .toSet()
+            }.getOrDefault(emptySet())
+        }
+        val holidays = if (!settings.showHolidays) {
+            emptyList()
+        } else {
             val repo = HolidayRepository(context)
             settings.effectiveCountries.flatMap { cc -> (from.year..to.year).flatMap { repo.cachedHolidays(cc, it) } }
         }
         return Data(
-            month, settings.weekStart.firstDay(), eventDays,
+            month,
+            settings.weekStart.firstDay(),
+            eventDays,
             holidays.filter { it.kind == HolidayKind.PUBLIC }.map { it.date }.toSet(),
-            holidays.filter { it.kind == HolidayKind.OBSERVANCE }.map { it.date }.toSet(),
+            holidays.filter { it.kind == HolidayKind.OBSERVANCE }.map { it.date }.toSet()
         )
     }
 
@@ -137,16 +151,21 @@ class MonthWidgetProvider : AppWidgetProvider() {
 
         val pad = dp(context, 14).toFloat()
         val titleSize = min(w, h) * .10f
-        paint.typeface = bold; paint.textSize = titleSize; paint.color = c.onSurface
+        paint.typeface = bold
+        paint.textSize = titleSize
+        paint.color = c.onSurface
         canvas.drawText(d.month.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()), pad + 4, pad + titleSize, paint)
-        paint.color = c.primary; paint.typeface = regular; paint.textSize = titleSize * .62f
+        paint.color = c.primary
+        paint.typeface = regular
+        paint.textSize = titleSize * .62f
         val yearText = d.month.year.toString()
         canvas.drawText(yearText, w - pad - paint.measureText(yearText) - 4, pad + titleSize, paint)
 
         val top = pad + titleSize * 1.55f
         val cellW = (w - pad * 2) / 7f
         val order = (0..6).map { d.firstDay.plus(it.toLong()) }
-        paint.textSize = cellW * .28f; paint.typeface = bold
+        paint.textSize = cellW * .28f
+        paint.typeface = bold
         order.forEachIndexed { i, dow ->
             val weekend = dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY
             paint.color = if (weekend) c.tertiary else c.onSurfaceVariant
@@ -172,7 +191,12 @@ class MonthWidgetProvider : AppWidgetProvider() {
             val r = min(cellW, cellH) * .44f
             if (day in d.publicHolidays) {
                 paint.color = c.tertiaryContainer
-                canvas.drawRoundRect(RectF(cx - cellW / 2 + 2, cy - cellH / 2 + 2, cx + cellW / 2 - 2, cy + cellH / 2 - 2), r * .5f, r * .5f, paint)
+                canvas.drawRoundRect(
+                    RectF(cx - cellW / 2 + 2, cy - cellH / 2 + 2, cx + cellW / 2 - 2, cy + cellH / 2 - 2),
+                    r * .5f,
+                    r * .5f,
+                    paint
+                )
             }
             if (day == today) {
                 paint.color = c.primary
@@ -190,10 +214,11 @@ class MonthWidgetProvider : AppWidgetProvider() {
             canvas.drawText(s, cx - paint.measureText(s) / 2, cy + numSize * .35f, paint)
             val dots = listOfNotNull(
                 if (day in d.eventDays) (if (day == today) c.onPrimary else c.primary) else null,
-                if (day in d.observances && day !in d.publicHolidays) c.tertiary else null,
+                if (day in d.observances && day !in d.publicHolidays) c.tertiary else null
             )
             dots.forEachIndexed { k, col ->
-                paint.color = col; paint.alpha = 255
+                paint.color = col
+                paint.alpha = 255
                 val dx = (k - (dots.size - 1) / 2f) * numSize * .4f
                 canvas.drawCircle(cx + dx, cy + numSize * .78f, numSize * .1f, paint)
             }
@@ -218,31 +243,66 @@ class MonthWidgetProvider : AppWidgetProvider() {
     }
 
     private class Colors(
-        val surface: Int, val onSurface: Int, val onSurfaceVariant: Int,
-        val primary: Int, val onPrimary: Int,
-        val tertiary: Int, val tertiaryContainer: Int, val onTertiaryContainer: Int,
+        val surface: Int,
+        val onSurface: Int,
+        val onSurfaceVariant: Int,
+        val primary: Int,
+        val onPrimary: Int,
+        val tertiary: Int,
+        val tertiaryContainer: Int,
+        val onTertiaryContainer: Int
     ) {
         companion object {
             fun resolve(ctx: Context, dark: Boolean): Colors {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     fun col(id: Int) = ctx.getColor(id)
-                    return if (dark) Colors(
-                        col(android.R.color.system_neutral1_900), col(android.R.color.system_neutral1_100), col(android.R.color.system_neutral2_200),
-                        col(android.R.color.system_accent1_200), col(android.R.color.system_accent1_800),
-                        col(android.R.color.system_accent3_200), col(android.R.color.system_accent3_700), col(android.R.color.system_accent3_100),
-                    ) else Colors(
-                        col(android.R.color.system_neutral1_10), col(android.R.color.system_neutral1_900), col(android.R.color.system_neutral2_700),
-                        col(android.R.color.system_accent1_600), col(android.R.color.system_accent1_0),
-                        col(android.R.color.system_accent3_600), col(android.R.color.system_accent3_100), col(android.R.color.system_accent3_900),
+                    return if (dark) {
+                        Colors(
+                            col(android.R.color.system_neutral1_900),
+                            col(android.R.color.system_neutral1_100),
+                            col(android.R.color.system_neutral2_200),
+                            col(android.R.color.system_accent1_200),
+                            col(android.R.color.system_accent1_800),
+                            col(android.R.color.system_accent3_200),
+                            col(android.R.color.system_accent3_700),
+                            col(android.R.color.system_accent3_100)
+                        )
+                    } else {
+                        Colors(
+                            col(android.R.color.system_neutral1_10),
+                            col(android.R.color.system_neutral1_900),
+                            col(android.R.color.system_neutral2_700),
+                            col(android.R.color.system_accent1_600),
+                            col(android.R.color.system_accent1_0),
+                            col(android.R.color.system_accent3_600),
+                            col(android.R.color.system_accent3_100),
+                            col(android.R.color.system_accent3_900)
+                        )
+                    }
+                }
+                return if (dark) {
+                    Colors(
+                        0xFF0E1415.toInt(),
+                        0xFFDEE3E5.toInt(),
+                        0xFFBFC8CA.toInt(),
+                        0xFF4FD8EB.toInt(),
+                        0xFF00363D.toInt(),
+                        0xFFB5CCC5.toInt(),
+                        0xFF374A45.toInt(),
+                        0xFFD1E8E1.toInt()
+                    )
+                } else {
+                    Colors(
+                        0xFFF5FAFB.toInt(),
+                        0xFF171D1E.toInt(),
+                        0xFF3F484A.toInt(),
+                        0xFF006874.toInt(),
+                        0xFFFFFFFF.toInt(),
+                        0xFF4F635D.toInt(),
+                        0xFFD1E8E1.toInt(),
+                        0xFF0C1F1B.toInt()
                     )
                 }
-                return if (dark) Colors(
-                    0xFF0E1415.toInt(), 0xFFDEE3E5.toInt(), 0xFFBFC8CA.toInt(), 0xFF4FD8EB.toInt(), 0xFF00363D.toInt(),
-                    0xFFB5CCC5.toInt(), 0xFF374A45.toInt(), 0xFFD1E8E1.toInt(),
-                ) else Colors(
-                    0xFFF5FAFB.toInt(), 0xFF171D1E.toInt(), 0xFF3F484A.toInt(), 0xFF006874.toInt(), 0xFFFFFFFF.toInt(),
-                    0xFF4F635D.toInt(), 0xFFD1E8E1.toInt(), 0xFF0C1F1B.toInt(),
-                )
             }
         }
     }
@@ -260,7 +320,7 @@ class MonthWidgetProvider : AppWidgetProvider() {
             context.sendBroadcast(
                 Intent(context, MonthWidgetProvider::class.java)
                     .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids),
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
             )
         }
     }

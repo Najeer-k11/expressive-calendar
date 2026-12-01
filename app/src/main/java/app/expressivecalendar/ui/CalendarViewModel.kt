@@ -62,6 +62,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
     val hasPermission = _hasPermission.asStateFlow()
 
     private val _notificationsAllowed = MutableStateFlow(ReminderNotifications.canPost(app))
+
     /** Whether the system lets us post notifications (permission + app-level switch). */
     val notificationsAllowed = _notificationsAllowed.asStateFlow()
 
@@ -79,6 +80,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
     val selectedDate = _selectedDate.asStateFlow()
 
     private val _holidayStatus = MutableStateFlow<String?>(null)
+
     /** Human-readable problem with holiday loading, or null when fine. */
     val holidayStatus = _holidayStatus.asStateFlow()
 
@@ -101,12 +103,15 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         combine(_hasPermission, window, settings.map { it.hiddenCalendarIds }.distinctUntilChanged(), refreshTick) { p, w, hidden, _ ->
             Triple(p, w, hidden)
         }.flatMapLatest { (granted, w, hidden) ->
-            if (!granted) kotlinx.coroutines.flow.flowOf(emptyMap())
-            else calendarsRepo.changes().mapLatest {
-                val list = runCatching { calendarsRepo.instances(w.from, w.toExclusive) }
-                    .getOrDefault(emptyList())
-                    .filter { it.calendarId !in hidden }
-                indexByDay(list, w)
+            if (!granted) {
+                kotlinx.coroutines.flow.flowOf(emptyMap())
+            } else {
+                calendarsRepo.changes().mapLatest {
+                    val list = runCatching { calendarsRepo.instances(w.from, w.toExclusive) }
+                        .getOrDefault(emptyList())
+                        .filter { it.calendarId !in hidden }
+                    indexByDay(list, w)
+                }
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -114,7 +119,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         combine(
             window,
             settings.map { it.showHolidays to it.effectiveCountries }.distinctUntilChanged(),
-            refreshTick,
+            refreshTick
         ) { w, (show, ccs), _ -> Triple(w, show, ccs) }
             .mapLatest { (w, show, ccs) ->
                 if (!show) return@mapLatest emptyMap()
@@ -125,7 +130,9 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
                 val missing = perCountry.filterValues { it.isEmpty() }.keys
                 _holidayStatus.value = if (missing.isNotEmpty()) {
                     "No holidays found for ${missing.joinToString { countryName(it) }}. Check your connection."
-                } else null
+                } else {
+                    null
+                }
                 mergeHolidays(perCountry.values.flatten()).groupBy { it.date }
             }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -163,8 +170,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         _notificationsAllowed.value = ReminderNotifications.canPost(getApplication())
     }
 
-    fun notificationsEnabled(s: CalendarSettings): Boolean =
-        s.eventNotifications ?: (otherReminderApp == null)
+    fun notificationsEnabled(s: CalendarSettings): Boolean = s.eventNotifications ?: (otherReminderApp == null)
 
     fun openEvent(eventId: Long, beginMillis: Long, allDay: Boolean) {
         val zone = if (allDay) java.time.ZoneOffset.UTC else java.time.ZoneId.systemDefault()
@@ -233,13 +239,11 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    suspend fun exportIcs(calendarIds: Set<Long>, to: android.net.Uri): Result<Int> =
-        runCatching { backup.export(calendarIds, to) }
-            .onFailure { android.util.Log.e("ExpressiveCalendar", "export failed", it) }
+    suspend fun exportIcs(calendarIds: Set<Long>, to: android.net.Uri): Result<Int> = runCatching { backup.export(calendarIds, to) }
+        .onFailure { android.util.Log.e("ExpressiveCalendar", "export failed", it) }
 
-    suspend fun readIcs(from: android.net.Uri): Result<List<IcsEvent>> =
-        runCatching { backup.read(from) }
-            .onFailure { android.util.Log.e("ExpressiveCalendar", "read failed", it) }
+    suspend fun readIcs(from: android.net.Uri): Result<List<IcsEvent>> = runCatching { backup.read(from) }
+        .onFailure { android.util.Log.e("ExpressiveCalendar", "read failed", it) }
 
     suspend fun importIcs(events: List<IcsEvent>, calendarId: Long): Result<ImportResult> =
         runCatching { backup.import(events, calendarId) }

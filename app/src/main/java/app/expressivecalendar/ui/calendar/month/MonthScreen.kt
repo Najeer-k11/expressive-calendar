@@ -95,7 +95,7 @@ fun MonthScreen(
     onNewEventOn: (LocalDate) -> Unit,
     onEventClick: (EventInstance) -> Unit,
     onHolidayClick: (Holiday) -> Unit,
-    contentPadding: PaddingValues,
+    contentPadding: PaddingValues
 ) {
     val baseMonth = remember { YearMonth.now() }
     fun pageOf(m: YearMonth) = BASE_PAGE + (m.year - baseMonth.year) * 12 + (m.monthValue - baseMonth.monthValue)
@@ -121,13 +121,13 @@ fun MonthScreen(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item(key = "header") {
             MonthHeader(
                 month = monthOf(pager.currentPage),
                 onPrev = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
-                onNext = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
+                onNext = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
             )
         }
         item(key = "grid") {
@@ -136,17 +136,20 @@ fun MonthScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(32.dp))
                     .background(
-                        if (app.expressivecalendar.ui.isAppDark()) MaterialTheme.colorScheme.surfaceContainer
-                        else MaterialTheme.colorScheme.surfaceContainerLow,
+                        if (app.expressivecalendar.ui.isAppDark()) {
+                            MaterialTheme.colorScheme.surfaceContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        }
                     )
-                    .padding(horizontal = 6.dp, vertical = 12.dp),
+                    .padding(horizontal = 6.dp, vertical = 12.dp)
             ) {
                 WeekdayLabels(order, showWeekNumbers)
                 Spacer(Modifier.height(4.dp))
                 HorizontalPager(
                     state = pager,
                     modifier = Modifier.fillMaxWidth().height(CELL_HEIGHT * 6),
-                    beyondViewportPageCount = 1,
+                    beyondViewportPageCount = 1
                 ) { page ->
                     MonthGrid(
                         month = monthOf(page),
@@ -156,7 +159,7 @@ fun MonthScreen(
                         events = events,
                         holidays = holidays,
                         onTap = { d -> if (d == selected) onOpenDay(d) else onSelect(d) },
-                        onLongPress = onNewEventOn,
+                        onLongPress = onNewEventOn
                     )
                 }
             }
@@ -169,13 +172,13 @@ fun MonthScreen(
                     (slideInVertically { if (fwd) it / 2 else -it / 2 } + fadeIn()) togetherWith
                         (slideOutVertically { if (fwd) -it / 2 else it / 2 } + fadeOut())
                 },
-                label = "dayHeader",
+                label = "dayHeader"
             ) { d ->
                 Column(Modifier.padding(start = 8.dp, top = 10.dp, bottom = 2.dp)) {
                     Text(
                         relativeDayLabel(d),
                         style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(formatLongDate(d), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -192,7 +195,7 @@ fun MonthScreen(
                 EmptyDayCard(
                     text = if (dayHolidays.isEmpty()) "Nothing planned" else "No events of your own",
                     actionLabel = "Add event",
-                    onAction = { onNewEventOn(selected) },
+                    onAction = { onNewEventOn(selected) }
                 )
             }
         }
@@ -203,7 +206,7 @@ fun MonthScreen(
 private fun MonthHeader(month: YearMonth, onPrev: () -> Unit, onNext: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(start = 8.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         AnimatedContent(
             targetState = month,
@@ -213,19 +216,19 @@ private fun MonthHeader(month: YearMonth, onPrev: () -> Unit, onNext: () -> Unit
                     (slideOutVertically { if (fwd) -it else it } + fadeOut())
             },
             modifier = Modifier.weight(1f),
-            label = "monthTitle",
+            label = "monthTitle"
         ) { m ->
             Column {
                 Text(
                     m.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()),
                     style = MaterialTheme.typography.displayMediumEmphasized,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
+                    maxLines = 1
                 )
                 Text(
                     m.year.toString(),
                     style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -243,7 +246,7 @@ fun RoundNavButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label:
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .elasticClickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Icon(icon, label, tint = MaterialTheme.colorScheme.onPrimaryContainer)
     }
@@ -260,7 +263,7 @@ private fun WeekdayLabels(order: List<DayOfWeek>, weekNumbers: Boolean) {
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelLargeEmphasized,
-                color = if (weekend) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (weekend) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -277,7 +280,7 @@ private fun MonthGrid(
     events: Map<LocalDate, List<EventInstance>>,
     holidays: Map<LocalDate, List<Holiday>>,
     onTap: (LocalDate) -> Unit,
-    onLongPress: (LocalDate) -> Unit,
+    onLongPress: (LocalDate) -> Unit
 ) {
     val first = month.atDay(1)
     val lead = ((first.dayOfWeek.value - firstDay.value) + 7) % 7
@@ -294,7 +297,7 @@ private fun MonthGrid(
                         modifier = Modifier.width(WEEK_NUM_WIDTH),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.outline
                     )
                 }
                 for (col in 0 until 7) {
@@ -308,7 +311,7 @@ private fun MonthGrid(
                         holiday = holidays[day]?.minByOrNull { it.kind.ordinal },
                         onTap = { onTap(day) },
                         onLongPress = { onLongPress(day) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
@@ -326,7 +329,7 @@ private fun DayCell(
     holiday: Holiday?,
     onTap: () -> Unit,
     onLongPress: () -> Unit,
-    modifier: Modifier,
+    modifier: Modifier
 ) {
     val cs = MaterialTheme.colorScheme
     val publicHoliday = holiday?.kind == HolidayKind.PUBLIC
@@ -340,19 +343,19 @@ private fun DayCell(
             weekend -> cs.tertiary
             else -> cs.onSurface
         },
-        label = "dayText",
+        label = "dayText"
     )
     // The selection is a nine-sided cookie that springs in and turns slightly, the calendar's
     // equivalent of the clock's under-damped hand movement.
     val selScale by animateFloatAsState(
         if (isSelected) 1f else 0f,
         spring(dampingRatio = .45f, stiffness = 380f),
-        label = "selScale",
+        label = "selScale"
     )
     val selRotation by animateFloatAsState(
         if (isSelected) 0f else -60f,
         spring(dampingRatio = .6f, stiffness = 220f),
-        label = "selRot",
+        label = "selRot"
     )
     val cookie = MaterialShapes.Cookie9Sided.toShape()
 
@@ -365,16 +368,16 @@ private fun DayCell(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
                 onClick = onTap,
-                onLongClick = onLongPress,
+                onLongClick = onLongPress
             ),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         if (holiday != null) {
             Box(
                 Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(if (publicHoliday) cs.tertiaryContainer else cs.tertiaryContainer.copy(alpha = .35f)),
+                    .background(if (publicHoliday) cs.tertiaryContainer else cs.tertiaryContainer.copy(alpha = .35f))
             )
         }
         if (isToday && !isSelected) {
@@ -384,17 +387,19 @@ private fun DayCell(
             Modifier
                 .size(46.dp)
                 .graphicsLayer {
-                    scaleX = selScale; scaleY = selScale; rotationZ = selRotation
+                    scaleX = selScale
+                    scaleY = selScale
+                    rotationZ = selRotation
                     alpha = selScale.coerceIn(0f, 1f)
                 }
                 .clip(cookie)
-                .background(cs.primary),
+                .background(cs.primary)
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 day.dayOfMonth.toString(),
                 style = if (isSelected || isToday) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium,
-                color = textColor,
+                color = textColor
             )
             EventDots(events, if (isSelected) cs.onPrimary else null)
         }

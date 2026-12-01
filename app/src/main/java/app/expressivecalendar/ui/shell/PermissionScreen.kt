@@ -50,22 +50,26 @@ fun PermissionScreen(permanentlyDenied: Boolean, onRequest: () -> Unit, onOpenSe
             .navigationBarsPadding()
             .padding(28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.Center
     ) {
         Box(Modifier.size(220.dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier
                     .size(220.dp)
-                    .graphicsLayer { rotationZ = rotation; scaleX = breathe; scaleY = breathe }
+                    .graphicsLayer {
+                        rotationZ = rotation
+                        scaleX = breathe
+                        scaleY = breathe
+                    }
                     .clip(MaterialShapes.Cookie12Sided.toShape())
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(MaterialTheme.colorScheme.primaryContainer)
             )
             Box(
                 Modifier
                     .size(120.dp)
                     .graphicsLayer { rotationZ = -rotation * 1.5f }
                     .clip(MaterialShapes.Sunny.toShape())
-                    .background(MaterialTheme.colorScheme.primary),
+                    .background(MaterialTheme.colorScheme.primary)
             )
             Icon(Icons.Outlined.CalendarMonth, null, Modifier.size(52.dp), tint = MaterialTheme.colorScheme.onPrimary)
         }
@@ -74,15 +78,18 @@ fun PermissionScreen(permanentlyDenied: Boolean, onRequest: () -> Unit, onOpenSe
             "Your days,\nexpressively",
             style = MaterialTheme.typography.displaySmallEmphasized,
             color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(14.dp))
         Text(
-            if (permanentlyDenied) "Calendar access was turned off. Turn it on in system settings to see and add events."
-            else "Allow calendar access to show your events from Google and other accounts, and to save new ones back to them.",
+            if (permanentlyDenied) {
+                "Calendar access was turned off. Turn it on in system settings to see and add events."
+            } else {
+                "Allow calendar access to show your events from Google and other accounts, and to save new ones back to them."
+            },
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(36.dp))
         Box(
@@ -91,13 +98,17 @@ fun PermissionScreen(permanentlyDenied: Boolean, onRequest: () -> Unit, onOpenSe
                 .height(64.dp)
                 .clip(RoundedCornerShape(32.dp))
                 .background(MaterialTheme.colorScheme.primary)
-                .luminousElasticClickable(shape = RoundedCornerShape(32.dp), maxStretchPercent = .04f, onClick = if (permanentlyDenied) onOpenSettings else onRequest),
-            contentAlignment = Alignment.Center,
+                .luminousElasticClickable(
+                    shape = RoundedCornerShape(32.dp),
+                    maxStretchPercent = .04f,
+                    onClick = if (permanentlyDenied) onOpenSettings else onRequest
+                ),
+            contentAlignment = Alignment.Center
         ) {
             Text(
                 if (permanentlyDenied) "Open settings" else "Allow calendar access",
                 style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = MaterialTheme.colorScheme.onPrimary
             )
         }
     }

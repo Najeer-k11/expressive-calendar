@@ -91,22 +91,23 @@ private fun badgeShape(index: Int): Shape = when (index % 5) {
  * region". Like the rest of Settings, every change applies immediately.
  */
 @Composable
-fun HolidayCountriesScreen(
-    countries: List<Country>,
-    selected: Set<String>,
-    onChange: (Set<String>) -> Unit,
-    onBack: () -> Unit,
-) {
+fun HolidayCountriesScreen(countries: List<Country>, selected: Set<String>, onChange: (Set<String>) -> Unit, onBack: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     // Local copy so rapid taps never race the async settings write.
     var chosen by remember { mutableStateOf(selected) }
-    fun update(codes: Set<String>) { chosen = codes; onChange(codes) }
+    fun update(codes: Set<String>) {
+        chosen = codes
+        onChange(codes)
+    }
 
     // Countries chosen when the screen opened come first; fixed so rows don't jump while ticking.
     val ordered = remember(countries) { countries.sortedBy { it.code !in selected } }
     val filtered = remember(query, ordered) {
-        if (query.isBlank()) ordered
-        else ordered.filter { it.name.contains(query, ignoreCase = true) || it.code.equals(query, ignoreCase = true) }
+        if (query.isBlank()) {
+            ordered
+        } else {
+            ordered.filter { it.name.contains(query, ignoreCase = true) || it.code.equals(query, ignoreCase = true) }
+        }
     }
     val autoCode = remember { Locale.getDefault().country.ifBlank { "US" } }
 
@@ -115,13 +116,13 @@ fun HolidayCountriesScreen(
         // Same header as Settings: big emphasized title, quiet action on the right.
         Row(
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 "Countries",
                 style = MaterialTheme.typography.displaySmallEmphasized,
                 color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onBack) {
                 Icon(Icons.Rounded.Check, "Done", tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -132,7 +133,7 @@ fun HolidayCountriesScreen(
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 14.dp)
         ) {
             if (chosen.isEmpty()) {
                 item(key = "auto") {
@@ -156,25 +157,31 @@ fun HolidayCountriesScreen(
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     .padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(12.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) {
-                        Text("Search countries", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            "Search countries",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     BasicTextField(
-                        value = query, onValueChange = { query = it }, singleLine = true,
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search countries" },
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search countries" }
                     )
                 }
                 if (query.isNotEmpty()) {
                     Box(
                         Modifier.size(28.dp).clip(CircleShape).elasticClickable { query = "" },
-                        contentAlignment = Alignment.Center,
+                        contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Rounded.Close, "Clear search", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -186,10 +193,11 @@ fun HolidayCountriesScreen(
         LazyColumn(
             Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(
-                start = 12.dp, end = 12.dp,
-                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp,
+                start = 12.dp,
+                end = 12.dp,
+                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             if (query.isBlank()) {
                 item(key = "auto") {
@@ -199,7 +207,7 @@ fun HolidayCountriesScreen(
                         },
                         title = "Automatic",
                         subtitle = "Follow the phone's region · ${countryName(autoCode)}",
-                        selected = chosen.isEmpty(),
+                        selected = chosen.isEmpty()
                     ) { update(emptySet()) }
                 }
             }
@@ -208,7 +216,7 @@ fun HolidayCountriesScreen(
                     leading = { Text(flagEmoji(c.code), fontSize = 24.sp) },
                     title = c.name,
                     subtitle = null,
-                    selected = c.code in chosen,
+                    selected = c.code in chosen
                 ) { update(if (c.code in chosen) chosen - c.code else chosen + c.code) }
             }
             if (filtered.isEmpty()) {
@@ -217,7 +225,7 @@ fun HolidayCountriesScreen(
                         "No country matches “$query”",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 28.dp, horizontal = 16.dp),
+                        modifier = Modifier.padding(vertical = 28.dp, horizontal = 16.dp)
                     )
                 }
             }
@@ -246,17 +254,28 @@ private fun CountryBadge(code: String, label: String, shape: Shape, removable: B
             // cut off the remove mark and the label.
             .luminousElasticClickable(enabled = removable, shape = BadgeTapShape, onClick = onRemove)
             .padding(horizontal = 4.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.size(68.dp), contentAlignment = Alignment.Center) {
             Box(
                 Modifier
                     .size(64.dp)
-                    .graphicsLayer { scaleX = scale.value; scaleY = scale.value; rotationZ = turn.value }
+                    .graphicsLayer {
+                        scaleX = scale.value
+                        scaleY = scale.value
+                        rotationZ = turn.value
+                    }
                     .clip(shape)
-                    .background(if (removable) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer),
+                    .background(if (removable) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.tertiaryContainer)
             )
-            Text(flagEmoji(code), fontSize = 28.sp, modifier = Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value })
+            Text(
+                flagEmoji(code),
+                fontSize = 28.sp,
+                modifier = Modifier.graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
+                }
+            )
             if (removable) {
                 Box(
                     Modifier
@@ -265,7 +284,7 @@ private fun CountryBadge(code: String, label: String, shape: Shape, removable: B
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .border(2.dp, MaterialTheme.colorScheme.background, CircleShape),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Rounded.Close, null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -278,23 +297,18 @@ private fun CountryBadge(code: String, label: String, shape: Shape, removable: B
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
     }
 }
 
 /** A selectable text row with a spring-in cookie check; shared by Countries and Backup. */
 @Composable
-internal fun SelectRow(
-    leading: @Composable () -> Unit,
-    title: String,
-    subtitle: String?,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
+internal fun SelectRow(leading: @Composable () -> Unit, title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
     val bg by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .09f) else Color.Transparent,
-        tween(220), label = "rowBg",
+        tween(220),
+        label = "rowBg"
     )
     Row(
         Modifier
@@ -307,7 +321,7 @@ internal fun SelectRow(
                 role = Role.Checkbox
             }
             .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { leading() }
         Spacer(Modifier.width(12.dp))
@@ -315,7 +329,7 @@ internal fun SelectRow(
             Text(
                 title,
                 style = if (selected) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -335,10 +349,14 @@ private fun SelectMark(selected: Boolean) {
         Box(
             Modifier
                 .size(32.dp)
-                .graphicsLayer { scaleX = scale; scaleY = scale; rotationZ = turn }
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    rotationZ = turn
+                }
                 .clip(MaterialShapes.Cookie9Sided.toShape())
                 .background(MaterialTheme.colorScheme.primary),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Rounded.Check, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimary)
         }

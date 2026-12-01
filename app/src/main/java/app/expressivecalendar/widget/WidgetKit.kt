@@ -54,8 +54,7 @@ internal object WidgetKit {
     /** Epoch day to open in the Day view. */
     const val EXTRA_OPEN_DAY = "app.expressivecalendar.extra.OPEN_DAY"
 
-    fun dp(ctx: Context, v: Float): Float =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics)
+    fun dp(ctx: Context, v: Float): Float = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics)
 
     fun dpi(ctx: Context, v: Int): Int = dp(ctx, v.toFloat()).toInt()
 
@@ -75,42 +74,56 @@ internal object WidgetKit {
         return Fonts(w(650, Typeface.BOLD), w(550, Typeface.NORMAL), w(430, Typeface.NORMAL))
     }
 
-    fun isDark(ctx: Context) =
-        (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    fun isDark(ctx: Context) = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
     class Colors(
-        val surface: Int, val surfaceHigh: Int, val onSurface: Int, val onSurfaceVariant: Int,
-        val primary: Int, val onPrimary: Int, val primaryContainer: Int, val onPrimaryContainer: Int,
-        val tertiaryContainer: Int, val onTertiaryContainer: Int,
+        val surface: Int,
+        val surfaceHigh: Int,
+        val onSurface: Int,
+        val onSurfaceVariant: Int,
+        val primary: Int,
+        val onPrimary: Int,
+        val primaryContainer: Int,
+        val onPrimaryContainer: Int,
+        val tertiaryContainer: Int,
+        val onTertiaryContainer: Int
     )
 
     /** Material You roles from the system palette on Android 12+, the app's teal scheme before that. */
     fun colors(ctx: Context, dark: Boolean): Colors {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             fun c(id: Int) = ctx.getColor(id)
-            return if (dark) Colors(
-                c(android.R.color.system_neutral1_900), c(android.R.color.system_neutral1_800),
-                c(android.R.color.system_neutral1_100), c(android.R.color.system_neutral2_200),
-                c(android.R.color.system_accent1_200), c(android.R.color.system_accent1_800),
-                c(android.R.color.system_accent1_700), c(android.R.color.system_accent1_100),
-                c(android.R.color.system_accent3_700), c(android.R.color.system_accent3_100),
-            ) else Colors(
-                c(android.R.color.system_neutral1_10), c(android.R.color.system_neutral2_100),
-                c(android.R.color.system_neutral1_900), c(android.R.color.system_neutral2_700),
-                c(android.R.color.system_accent1_600), c(android.R.color.system_accent1_0),
-                c(android.R.color.system_accent1_100), c(android.R.color.system_accent1_900),
-                c(android.R.color.system_accent3_100), c(android.R.color.system_accent3_900),
+            return if (dark) {
+                Colors(
+                    c(android.R.color.system_neutral1_900), c(android.R.color.system_neutral1_800),
+                    c(android.R.color.system_neutral1_100), c(android.R.color.system_neutral2_200),
+                    c(android.R.color.system_accent1_200), c(android.R.color.system_accent1_800),
+                    c(android.R.color.system_accent1_700), c(android.R.color.system_accent1_100),
+                    c(android.R.color.system_accent3_700), c(android.R.color.system_accent3_100)
+                )
+            } else {
+                Colors(
+                    c(android.R.color.system_neutral1_10), c(android.R.color.system_neutral2_100),
+                    c(android.R.color.system_neutral1_900), c(android.R.color.system_neutral2_700),
+                    c(android.R.color.system_accent1_600), c(android.R.color.system_accent1_0),
+                    c(android.R.color.system_accent1_100), c(android.R.color.system_accent1_900),
+                    c(android.R.color.system_accent3_100), c(android.R.color.system_accent3_900)
+                )
+            }
+        }
+        return if (dark) {
+            Colors(
+                0xFF0E1415.toInt(), 0xFF252B2C.toInt(), 0xFFDEE3E5.toInt(), 0xFFBFC8CA.toInt(),
+                0xFF4FD8EB.toInt(), 0xFF00363D.toInt(), 0xFF004F58.toInt(), 0xFF97F0FF.toInt(),
+                0xFF374A45.toInt(), 0xFFD1E8E1.toInt()
+            )
+        } else {
+            Colors(
+                0xFFF5FAFB.toInt(), 0xFFE3E9EA.toInt(), 0xFF171D1E.toInt(), 0xFF3F484A.toInt(),
+                0xFF006874.toInt(), 0xFFFFFFFF.toInt(), 0xFF97F0FF.toInt(), 0xFF001F24.toInt(),
+                0xFFD1E8E1.toInt(), 0xFF0C1F1B.toInt()
             )
         }
-        return if (dark) Colors(
-            0xFF0E1415.toInt(), 0xFF252B2C.toInt(), 0xFFDEE3E5.toInt(), 0xFFBFC8CA.toInt(),
-            0xFF4FD8EB.toInt(), 0xFF00363D.toInt(), 0xFF004F58.toInt(), 0xFF97F0FF.toInt(),
-            0xFF374A45.toInt(), 0xFFD1E8E1.toInt(),
-        ) else Colors(
-            0xFFF5FAFB.toInt(), 0xFFE3E9EA.toInt(), 0xFF171D1E.toInt(), 0xFF3F484A.toInt(),
-            0xFF006874.toInt(), 0xFFFFFFFF.toInt(), 0xFF97F0FF.toInt(), 0xFF001F24.toInt(),
-            0xFFD1E8E1.toInt(), 0xFF0C1F1B.toInt(),
-        )
     }
 
     /**
@@ -193,8 +206,7 @@ internal object WidgetKit {
 
     fun time(ctx: Context, t: LocalDateTime): String = t.format(timeFormat(ctx))
 
-    fun timeRange(ctx: Context, e: EventInstance): String =
-        if (e.allDay) "All day" else "${time(ctx, e.start)} – ${time(ctx, e.end)}"
+    fun timeRange(ctx: Context, e: EventInstance): String = if (e.allDay) "All day" else "${time(ctx, e.start)} – ${time(ctx, e.end)}"
 
     /**
      * What [e] looks like on [day]: plain range for one-day events; for events spanning days,
@@ -214,7 +226,9 @@ internal object WidgetKit {
 
     fun dayName(date: LocalDate, today: LocalDate): String = when (date) {
         today -> "Today"
+
         today.plusDays(1) -> "Tomorrow"
+
         else -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + date.dayOfMonth + " " +
             date.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
     }
@@ -235,26 +249,34 @@ internal object WidgetKit {
     fun dayExtras(date: LocalDate, into: Intent = Intent()): Intent = into.putExtra(EXTRA_OPEN_DAY, date.toEpochDay())
 
     fun openEvent(ctx: Context, e: EventInstance): PendingIntent = PendingIntent.getActivity(
-        ctx, 10_000 + (e.eventId xor e.beginMillis).toInt().and(0xFFFFF), eventExtras(e, base(ctx)),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        ctx,
+        10_000 + (e.eventId xor e.beginMillis).toInt().and(0xFFFFF),
+        eventExtras(e, base(ctx)),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 
     fun openDay(ctx: Context, date: LocalDate): PendingIntent = PendingIntent.getActivity(
-        ctx, 2_000_000 + date.toEpochDay().toInt().and(0xFFFFF), dayExtras(date, base(ctx)),
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        ctx,
+        2_000_000 + date.toEpochDay().toInt().and(0xFFFFF),
+        dayExtras(date, base(ctx)),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     )
 
     /** Template for list items; each item fills in its own extras, so it must be mutable. */
     fun listTemplate(ctx: Context): PendingIntent = PendingIntent.getActivity(
-        ctx, 1, base(ctx),
-        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0),
+        ctx,
+        1,
+        base(ctx),
+        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
     )
 
     // ---- refresh ----
 
     private val providers = listOf(
-        MonthWidgetProvider::class.java, UpNextWidgetProvider::class.java,
-        WeekWidgetProvider::class.java, AgendaWidgetProvider::class.java,
+        MonthWidgetProvider::class.java,
+        UpNextWidgetProvider::class.java,
+        WeekWidgetProvider::class.java,
+        AgendaWidgetProvider::class.java
     )
 
     /** Redraw every placed widget, e.g. after an event is saved or deleted. */
@@ -265,7 +287,7 @@ internal object WidgetKit {
             if (ids.isEmpty()) return@forEach
             ctx.sendBroadcast(
                 Intent(ctx, cls).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids),
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
             )
             if (cls == AgendaWidgetProvider::class.java) {
                 @Suppress("DEPRECATION")

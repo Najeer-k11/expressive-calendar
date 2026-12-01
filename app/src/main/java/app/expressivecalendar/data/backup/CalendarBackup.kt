@@ -27,7 +27,7 @@ class CalendarBackup(private val context: Context) {
         val syncId: String?,
         val originalSyncId: String?,
         val uid: String?,
-        val event: IcsEvent,
+        val event: IcsEvent
     )
 
     suspend fun export(calendarIds: Set<Long>, to: Uri): Int = withContext(Dispatchers.IO) {
@@ -46,16 +46,20 @@ class CalendarBackup(private val context: Context) {
                 Events._ID, Events.ORIGINAL_ID, Events.UID_2445, Events.TITLE, Events.EVENT_LOCATION,
                 Events.DESCRIPTION, Events.ALL_DAY, Events.DTSTART, Events.DTEND, Events.DURATION,
                 Events.EVENT_TIMEZONE, Events.RRULE, Events.EXDATE, Events.ORIGINAL_INSTANCE_TIME,
-                Events.STATUS, Events._SYNC_ID, Events.ORIGINAL_SYNC_ID,
+                Events.STATUS, Events._SYNC_ID, Events.ORIGINAL_SYNC_ID
             ),
             "${Events.CALENDAR_ID} IN (${calendarIds.joinToString(",")}) AND ${Events.DELETED} = 0",
-            null, null,
+            null,
+            null
         )?.use { c ->
             while (c.moveToNext()) {
                 val allDay = c.getInt(6) == 1
                 val start = c.getLong(7)
-                val end = if (!c.isNull(8) && c.getLong(8) > 0) c.getLong(8)
-                else start + ((c.getString(9)?.let { Ics.parseDuration(it) } ?: if (allDay) 86_400L else 3_600L) * 1000)
+                val end = if (!c.isNull(8) && c.getLong(8) > 0) {
+                    c.getLong(8)
+                } else {
+                    start + ((c.getString(9)?.let { Ics.parseDuration(it) } ?: if (allDay) 86_400L else 3_600L) * 1000)
+                }
                 rows += Row(
                     id = c.getLong(0),
                     originalId = if (c.isNull(1)) null else c.getLong(1),
@@ -74,8 +78,8 @@ class CalendarBackup(private val context: Context) {
                         rrule = c.getString(11)?.ifBlank { null },
                         exdates = Ics.parseProviderDates(c.getString(12), zone),
                         recurrenceId = if (c.isNull(13)) null else c.getLong(13),
-                        cancelled = !c.isNull(14) && c.getInt(14) == Events.STATUS_CANCELED,
-                    ),
+                        cancelled = !c.isNull(14) && c.getInt(14) == Events.STATUS_CANCELED
+                    )
                 )
             }
         }
@@ -93,7 +97,7 @@ class CalendarBackup(private val context: Context) {
                 uid = if (series != null) uidById.getValue(series) else uidById.getValue(r.id),
                 recurrenceId = if (series != null) r.event.recurrenceId else null,
                 cancelled = r.event.cancelled && series != null,
-                reminders = reminders[r.id].orEmpty(),
+                reminders = reminders[r.id].orEmpty()
             )
         }.filter { !it.cancelled || it.recurrenceId != null }
         return Ics.foldCancellations(events)
@@ -103,8 +107,11 @@ class CalendarBackup(private val context: Context) {
         val out = HashMap<Long, MutableList<Int>>()
         eventIds.chunked(500).forEach { chunk ->
             resolver.query(
-                Reminders.CONTENT_URI, arrayOf(Reminders.EVENT_ID, Reminders.MINUTES),
-                "${Reminders.EVENT_ID} IN (${chunk.joinToString(",")})", null, null,
+                Reminders.CONTENT_URI,
+                arrayOf(Reminders.EVENT_ID, Reminders.MINUTES),
+                "${Reminders.EVENT_ID} IN (${chunk.joinToString(",")})",
+                null,
+                null
             )?.use { c ->
                 while (c.moveToNext()) {
                     val m = c.getInt(1)
@@ -124,9 +131,11 @@ class CalendarBackup(private val context: Context) {
     suspend fun import(events: List<IcsEvent>, calendarId: Long): ImportResult = withContext(Dispatchers.IO) {
         val existing = HashSet<String>()
         resolver.query(
-            Events.CONTENT_URI, arrayOf(Events.UID_2445),
+            Events.CONTENT_URI,
+            arrayOf(Events.UID_2445),
             "${Events.CALENDAR_ID} = ? AND ${Events.DELETED} = 0 AND ${Events.ORIGINAL_ID} IS NULL",
-            arrayOf(calendarId.toString()), null,
+            arrayOf(calendarId.toString()),
+            null
         )?.use { c -> while (c.moveToNext()) c.getString(0)?.let { existing += it } }
 
         // Counts are per event in the file (series), not per row written.
@@ -136,11 +145,16 @@ class CalendarBackup(private val context: Context) {
         var failed = 0
         for (e in Ics.detachOccurrences(events)) {
             val counts = e.uid in seriesUids
-            if (e.uid in existing) { if (counts) skipped++; continue }
+            if (e.uid in existing) {
+                if (counts) skipped++
+                continue
+            }
             val ok = runCatching { insert(e, calendarId) }
                 .onFailure { android.util.Log.w("ExpressiveCalendar", "import failed: ${e.uid}", it) }
                 .isSuccess
-            if (counts) { if (ok) imported++ else failed++ }
+            if (counts) {
+                if (ok) imported++ else failed++
+            }
         }
         ImportResult(imported, skipped, failed)
     }
@@ -167,11 +181,14 @@ class CalendarBackup(private val context: Context) {
         }
         val id = ContentUris.parseId(resolver.insert(Events.CONTENT_URI, v)!!)
         for (m in e.reminders) {
-            resolver.insert(Reminders.CONTENT_URI, ContentValues().apply {
-                put(Reminders.EVENT_ID, id)
-                put(Reminders.MINUTES, m)
-                put(Reminders.METHOD, Reminders.METHOD_ALERT)
-            })
+            resolver.insert(
+                Reminders.CONTENT_URI,
+                ContentValues().apply {
+                    put(Reminders.EVENT_ID, id)
+                    put(Reminders.MINUTES, m)
+                    put(Reminders.METHOD, Reminders.METHOD_ALERT)
+                }
+            )
         }
         return id
     }

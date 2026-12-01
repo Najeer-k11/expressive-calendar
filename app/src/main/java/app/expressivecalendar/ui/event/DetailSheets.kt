@@ -61,13 +61,7 @@ import app.expressivecalendar.ui.is24h
 val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
 
 @Composable
-fun EventDetailSheet(
-    event: EventInstance,
-    calendar: DeviceCalendar?,
-    onDismiss: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-) {
+fun EventDetailSheet(event: EventInstance, calendar: DeviceCalendar?, onDismiss: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var confirmDelete by remember { mutableStateOf(false) }
     val h24 = is24h()
@@ -78,21 +72,21 @@ fun EventDetailSheet(
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 22.dp)
-                .padding(bottom = 16.dp),
+                .padding(bottom = 16.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
                         .size(52.dp)
                         .clip(MaterialShapes.Cookie7Sided.toShape())
-                        .background(Color(event.color)),
+                        .background(Color(event.color))
                 )
                 Spacer(Modifier.width(16.dp))
                 Text(
                     event.title,
                     style = MaterialTheme.typography.headlineMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
             }
             Spacer(Modifier.height(18.dp))
@@ -100,7 +94,13 @@ fun EventDetailSheet(
                 DetailRow(Icons.Outlined.Schedule, formatRange(event.start, event.end, event.allDay, h24))
                 if (event.recurring) DetailRow(Icons.Outlined.Repeat, "Repeating event")
                 event.location?.let { DetailRow(Icons.Outlined.LocationOn, it) }
-                calendar?.let { DetailRow(Icons.Outlined.Event, it.name + if (it.account.isNotBlank() && it.account != it.name) "\n${it.account}" else "", Color(it.color)) }
+                calendar?.let {
+                    DetailRow(
+                        Icons.Outlined.Event,
+                        it.name + if (it.account.isNotBlank() && it.account != it.name) "\n${it.account}" else "",
+                        Color(it.color)
+                    )
+                }
                 event.description?.let { DetailRow(Icons.AutoMirrored.Outlined.Notes, it) }
             }
             Spacer(Modifier.height(18.dp))
@@ -114,11 +114,15 @@ fun EventDetailSheet(
                             .background(MaterialTheme.colorScheme.errorContainer)
                             .luminousElasticClickable(shape = RoundedCornerShape(22.dp), onClick = { confirmDelete = true }),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
+                        horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(Icons.Outlined.Delete, null, tint = MaterialTheme.colorScheme.onErrorContainer)
                         Spacer(Modifier.width(8.dp))
-                        Text("Delete", style = MaterialTheme.typography.titleMediumEmphasized, color = MaterialTheme.colorScheme.onErrorContainer)
+                        Text(
+                            "Delete",
+                            style = MaterialTheme.typography.titleMediumEmphasized,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
                     }
                     Row(
                         Modifier
@@ -128,7 +132,7 @@ fun EventDetailSheet(
                             .background(MaterialTheme.colorScheme.primary)
                             .luminousElasticClickable(shape = RoundedCornerShape(22.dp), onClick = onEdit),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
+                        horizontalArrangement = Arrangement.Center
                     ) {
                         Icon(Icons.Outlined.Edit, null, tint = MaterialTheme.colorScheme.onPrimary)
                         Spacer(Modifier.width(8.dp))
@@ -140,7 +144,7 @@ fun EventDetailSheet(
                     "This calendar is read-only.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 8.dp),
+                    modifier = Modifier.padding(start = 8.dp)
                 )
             }
         }
@@ -151,12 +155,20 @@ fun EventDetailSheet(
             title = { Text("Delete event?") },
             text = {
                 Text(
-                    if (event.recurring) "This deletes every occurrence of “${event.title}”."
-                    else "“${event.title}” will be removed from ${calendar?.name ?: "your calendar"}.",
+                    if (event.recurring) {
+                        "This deletes every occurrence of “${event.title}”."
+                    } else {
+                        "“${event.title}” will be removed from ${calendar?.name ?: "your calendar"}."
+                    }
                 )
             },
-            confirmButton = { TextButton(onClick = { confirmDelete = false; onDelete() }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    onDelete()
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } }
         )
     }
 }
@@ -172,18 +184,20 @@ fun HolidayDetailSheet(holiday: Holiday, onDismiss: () -> Unit) {
                 .navigationBarsPadding()
                 .padding(horizontal = 22.dp)
                 .padding(bottom = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
                 Modifier
                     .size(96.dp)
                     .clip(MaterialShapes.SoftBurst.toShape())
                     .background(if (public) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.tertiaryContainer),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    Icons.Outlined.Celebration, null, Modifier.size(42.dp),
-                    tint = if (public) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onTertiaryContainer,
+                    Icons.Outlined.Celebration,
+                    null,
+                    Modifier.size(42.dp),
+                    tint = if (public) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onTertiaryContainer
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -210,7 +224,7 @@ private fun DetailGroup(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(vertical = 6.dp),
+            .padding(vertical = 6.dp)
     ) { content() }
 }
 
@@ -218,7 +232,7 @@ private fun DetailGroup(content: @Composable () -> Unit) {
 private fun DetailRow(icon: ImageVector, text: String, tint: Color? = null) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         SettingIcon(icon, tint)
         Spacer(Modifier.width(14.dp))

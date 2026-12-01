@@ -65,23 +65,20 @@ enum class Tab(val label: String, val icon: ImageVector, val view: CalendarView)
  * is always present, since every view can create an event.
  */
 @Composable
-fun CalendarDock(
-    tabs: List<Tab>,
-    selected: Tab,
-    onSelect: (Tab) -> Unit,
-    onAdd: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun CalendarDock(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     val dark = isAppDark()
     val blue = MaterialTheme.colorScheme.primary
-    val dockTint = if (dark) MaterialTheme.colorScheme.surfaceContainer.copy(alpha = .88f)
-    else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .84f)
+    val dockTint = if (dark) {
+        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = .88f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .84f)
+    }
     val dockShape = RoundedCornerShape(DOCK_HEIGHT / 2)
 
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(FAB_GAP),
+        horizontalArrangement = Arrangement.spacedBy(FAB_GAP)
     ) {
         Box(
             modifier = Modifier
@@ -89,7 +86,7 @@ fun CalendarDock(
                 .height(DOCK_HEIGHT)
                 .luminousElasticClickable(shape = dockShape, maxStretchPercent = 0.06f, maxTranslateDp = 1.8.dp)
                 .glass(dockShape, dockTint, .88f, shadowElevation = 18.dp)
-                .blueGlow(dockShape),
+                .blueGlow(dockShape)
         ) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val itemWidth = maxWidth / tabs.size
@@ -97,14 +94,14 @@ fun CalendarDock(
                 val selectedOffset by animateDpAsState(
                     targetValue = itemWidth * tabs.indexOf(selected) + (itemWidth - indicatorSize) / 2,
                     animationSpec = spring(dampingRatio = 0.84f, stiffness = 600f),
-                    label = "dockIndicator",
+                    label = "dockIndicator"
                 )
                 Box(
                     Modifier
                         .offset(x = selectedOffset, y = (DOCK_HEIGHT - indicatorSize) / 2)
                         .size(indicatorSize)
                         .clip(CircleShape)
-                        .background(if (dark) Color(0xFF24303B) else Color.White.copy(alpha = .99f)),
+                        .background(if (dark) Color(0xFF24303B) else Color.White.copy(alpha = .99f))
                 )
                 Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                     tabs.forEach { t ->
@@ -112,7 +109,7 @@ fun CalendarDock(
                             tab = t,
                             selected = t == selected,
                             iconColor = if (dark) Color.White.copy(alpha = .94f) else blue,
-                            onClick = { onSelect(t) },
+                            onClick = { onSelect(t) }
                         )
                     }
                 }
@@ -126,14 +123,17 @@ fun CalendarDock(
                 .clip(CircleShape)
                 .glass(
                     CircleShape,
-                    if (dark) MaterialTheme.colorScheme.primaryContainer.copy(alpha = .72f)
-                    else MaterialTheme.colorScheme.primaryContainer.copy(alpha = .58f),
+                    if (dark) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = .72f)
+                    } else {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = .58f)
+                    },
                     .92f,
-                    shadowElevation = 18.dp,
+                    shadowElevation = 18.dp
                 )
                 .blueGlow(CircleShape)
                 .clearAndSetSemantics { contentDescription = "New event" },
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(31.dp))
         }
@@ -152,11 +152,16 @@ private fun RowScope.DockItem(tab: Tab, selected: Boolean, iconColor: Color, onC
         when (tab) {
             // A page flip for the month, a shuffle for the list, a quarter-turn for the day.
             Tab.MONTH -> rotation.animateTo(360f, tween(420))
+
             Tab.AGENDA -> {
-                rotation.animateTo(-6f, tween(65)); rotation.animateTo(6f, tween(85))
-                rotation.animateTo(-3f, tween(65)); rotation.animateTo(0f, tween(65))
+                rotation.animateTo(-6f, tween(65))
+                rotation.animateTo(6f, tween(85))
+                rotation.animateTo(-3f, tween(65))
+                rotation.animateTo(0f, tween(65))
             }
+
             Tab.WEEK -> rotation.animateTo(180f, tween(380))
+
             Tab.DAY -> rotation.animateTo(180f, tween(320))
         }
         rotation.snapTo(0f)
@@ -169,9 +174,12 @@ private fun RowScope.DockItem(tab: Tab, selected: Boolean, iconColor: Color, onC
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = { tapCount++; onClick() },
+                onClick = {
+                    tapCount++
+                    onClick()
+                }
             ),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = tab.icon,
@@ -184,7 +192,7 @@ private fun RowScope.DockItem(tab: Tab, selected: Boolean, iconColor: Color, onC
                     scaleY = selectedScale
                     if (tab == Tab.MONTH || tab == Tab.WEEK) rotationY = rotation.value else rotationZ = rotation.value
                     cameraDistance = 18f * density
-                },
+                }
         )
     }
 }

@@ -58,22 +58,30 @@ internal class AgendaWidgetProvider : AsyncWidgetProvider() {
         val cy = h / 2f + dp(2f)
         p.color = c.primary
         canvas.drawPath(WidgetKit.cookie(cx, cy, r, 9), p)
-        p.typeface = f.bold; p.textSize = dp(17f); p.color = c.onPrimary
+        p.typeface = f.bold
+        p.textSize = dp(17f)
+        p.color = c.onPrimary
         val num = today.dayOfMonth.toString()
         canvas.drawText(num, cx - p.measureText(num) / 2, cy + dp(6f), p)
 
         val x = cx + r + dp(12f)
-        p.typeface = f.bold; p.textSize = dp(20f); p.color = c.onSurface
+        p.typeface = f.bold
+        p.textSize = dp(20f)
+        p.color = c.onSurface
         canvas.drawText("Agenda", x, cy - dp(1f), p)
-        p.typeface = f.medium; p.textSize = dp(13f); p.color = c.primary
+        p.typeface = f.medium
+        p.textSize = dp(13f)
+        p.color = c.primary
         val loc = Locale.getDefault()
         canvas.drawText(
             p.ellipsize(
                 today.dayOfWeek.getDisplayName(TextStyle.FULL, loc) + ", " +
                     today.month.getDisplayName(TextStyle.FULL, loc) + " " + today.dayOfMonth,
-                w - x - pad,
+                w - x - pad
             ),
-            x, cy + dp(16f), p,
+            x,
+            cy + dp(16f),
+            p
         )
         return bmp
     }
@@ -156,19 +164,23 @@ private class AgendaFactory(private val ctx: Context, private val widgetId: Int)
                 val bmp = Bitmap.createBitmap(w, dp(36f).toInt(), Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(bmp)
                 val name = WidgetKit.dayName(row.date, today)
-                p.typeface = f.bold; p.textSize = dp(14f)
+                p.typeface = f.bold
+                p.textSize = dp(14f)
                 p.color = if (row.date == today) c.primary else c.onSurface
                 canvas.drawText(name, pad + dp(6f), dp(25f), p)
                 var x = pad + dp(6f) + p.measureText(name) + dp(8f)
                 if (row.date == today || row.date == today.plusDays(1)) {
-                    p.typeface = f.regular; p.textSize = dp(12f); p.color = c.onSurfaceVariant
+                    p.typeface = f.regular
+                    p.textSize = dp(12f)
+                    p.color = c.onSurfaceVariant
                     val sub = row.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()) + " " + row.date.dayOfMonth
                     canvas.drawText(sub, x, dp(25f), p)
                     x += p.measureText(sub) + dp(8f)
                 }
                 // Holiday as a small tertiary pill.
                 row.holidays.firstOrNull()?.let { hday ->
-                    p.typeface = f.medium; p.textSize = dp(11f)
+                    p.typeface = f.medium
+                    p.textSize = dp(11f)
                     val label = p.ellipsize(hday.name, w - x - pad - dp(16f))
                     if (label.length > 1) {
                         val pw = p.measureText(label) + dp(16f)
@@ -180,6 +192,7 @@ private class AgendaFactory(private val ctx: Context, private val widgetId: Int)
                 }
                 bmp
             }
+
             is AgendaRow.Event -> {
                 val rowH = dp(56f)
                 val bmp = Bitmap.createBitmap(w, (rowH + dp(6f)).toInt(), Bitmap.Config.ARGB_8888)
@@ -192,17 +205,24 @@ private class AgendaFactory(private val ctx: Context, private val widgetId: Int)
                 canvas.drawRoundRect(RectF(rect.left + dp(14f), dp(12f), rect.left + dp(19f), rowH - dp(12f)), dp(3f), dp(3f), p)
                 val x = rect.left + dp(28f)
                 val maxW = rect.right - x - dp(18f)
-                p.typeface = f.medium; p.textSize = dp(15f); p.color = c.onSurface
+                p.typeface = f.medium
+                p.textSize = dp(15f)
+                p.color = c.onSurface
                 canvas.drawText(p.ellipsize(e.title.ifBlank { "(No title)" }, maxW), x, dp(24f), p)
-                p.typeface = f.regular; p.textSize = dp(12f); p.color = c.onSurfaceVariant
+                p.typeface = f.regular
+                p.textSize = dp(12f)
+                p.color = c.onSurfaceVariant
                 val sub = WidgetKit.timeOn(ctx, e, row.day) + (e.location?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: "")
                 canvas.drawText(p.ellipsize(sub, maxW), x, dp(42f), p)
                 bmp
             }
+
             AgendaRow.Empty -> {
                 val bmp = Bitmap.createBitmap(w, dp(40f).toInt(), Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(bmp)
-                p.typeface = f.regular; p.textSize = dp(13f); p.color = c.onSurfaceVariant
+                p.typeface = f.regular
+                p.textSize = dp(13f)
+                p.color = c.onSurfaceVariant
                 canvas.drawText("Nothing today", pad + dp(6f), dp(22f), p)
                 bmp
             }

@@ -29,7 +29,7 @@ data class IcsEvent(
     val reminders: List<Int> = emptyList(),
     /** Set on an edited occurrence of a recurring event: the original start of that occurrence. */
     val recurrenceId: Long? = null,
-    val cancelled: Boolean = false,
+    val cancelled: Boolean = false
 )
 
 /** RFC 5545 iCalendar (.ics) export and import. */
@@ -137,19 +137,28 @@ object Ics {
             val p = parseLine(raw) ?: continue
             when {
                 p.name == "BEGIN" && p.value.equals("VEVENT", true) && skipDepth == 0 -> {
-                    props = mutableListOf(); alarms = mutableListOf()
+                    props = mutableListOf()
+                    alarms = mutableListOf()
                 }
+
                 p.name == "END" && p.value.equals("VEVENT", true) && props != null -> {
                     toEvent(props, alarms, defaultZone)?.let { events += it }
                     props = null
                 }
+
                 p.name == "BEGIN" && p.value.equals("VALARM", true) && props != null -> alarm = mutableListOf()
+
                 p.name == "END" && p.value.equals("VALARM", true) && alarm != null -> {
-                    alarms += alarm; alarm = null
+                    alarms += alarm
+                    alarm = null
                 }
+
                 p.name == "BEGIN" && props == null && !p.value.equals("VCALENDAR", true) -> skipDepth++
+
                 p.name == "END" && props == null && !p.value.equals("VCALENDAR", true) -> skipDepth = maxOf(0, skipDepth - 1)
+
                 alarm != null -> alarm.add(p)
+
                 props != null -> props.add(p)
             }
         }
@@ -161,8 +170,12 @@ object Ics {
         var inQuote = false
         var colon = -1
         for ((i, c) in line.withIndex()) {
-            if (c == '"') inQuote = !inQuote
-            else if (c == ':' && !inQuote) { colon = i; break }
+            if (c == '"') {
+                inQuote = !inQuote
+            } else if (c == ':' && !inQuote) {
+                colon = i
+                break
+            }
         }
         if (colon <= 0) return null
         val head = line.substring(0, colon)
@@ -180,8 +193,16 @@ object Ics {
         val cur = StringBuilder()
         for (c in s) {
             when {
-                c == '"' -> { inQuote = !inQuote; cur.append(c) }
-                c == sep && !inQuote -> { out += cur.toString(); cur.clear() }
+                c == '"' -> {
+                    inQuote = !inQuote
+                    cur.append(c)
+                }
+
+                c == sep && !inQuote -> {
+                    out += cur.toString()
+                    cur.clear()
+                }
+
                 else -> cur.append(c)
             }
         }
@@ -201,7 +222,8 @@ object Ics {
                 }
                 i += 2
             } else {
-                sb.append(c); i++
+                sb.append(c)
+                i++
             }
         }
         return sb.toString()
@@ -278,7 +300,7 @@ object Ics {
             exdates = exdates.distinct(),
             reminders = reminders.distinct(),
             recurrenceId = recurrence,
-            cancelled = first("STATUS")?.value.equals("CANCELLED", true),
+            cancelled = first("STATUS")?.value.equals("CANCELLED", true)
         )
     }
 
@@ -292,8 +314,10 @@ object Ics {
         return events.mapNotNull { e ->
             when {
                 e.recurrenceId != null && e.cancelled -> null
+
                 e.recurrenceId == null && e.rrule != null && cancelled[e.uid] != null ->
                     e.copy(exdates = (e.exdates + cancelled[e.uid]!!.mapNotNull { it.recurrenceId }).distinct())
+
                 else -> e
             }
         }
@@ -312,8 +336,11 @@ object Ics {
         val byUid = occurrences.groupBy { it.uid }
         return events.filter { it.recurrenceId == null }.map { e ->
             val moved = byUid[e.uid]
-            if (e.rrule == null || moved == null) e
-            else e.copy(exdates = (e.exdates + moved.mapNotNull { it.recurrenceId }).distinct())
+            if (e.rrule == null || moved == null) {
+                e
+            } else {
+                e.copy(exdates = (e.exdates + moved.mapNotNull { it.recurrenceId }).distinct())
+            }
         } + occurrences.map { it.copy(uid = "${it.uid}/${it.recurrenceId}", recurrenceId = null) }
     }
 
@@ -322,15 +349,16 @@ object Ics {
         if (s.isNullOrBlank()) return emptyList()
         val (params, values) = if (';' in s && s.indexOf(';') < (s.indexOf(',').takeIf { it >= 0 } ?: s.length)) {
             mapOf("TZID" to s.substringBefore(';')) to s.substringAfter(';')
-        } else emptyMap<String, String>() to s
+        } else {
+            emptyMap<String, String>() to s
+        }
         return values.split(',').mapNotNull { parseWhen(it, params, defaultZone)?.millis }
     }
 
     /** The provider's EXDATE format: comma-separated UTC date-times. */
-    fun formatProviderDates(millis: List<Long>): String? =
-        millis.distinct().sorted().takeIf { it.isNotEmpty() }?.joinToString(",") {
-            LOCAL.format(LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneOffset.UTC)) + "Z"
-        }
+    fun formatProviderDates(millis: List<Long>): String? = millis.distinct().sorted().takeIf { it.isNotEmpty() }?.joinToString(",") {
+        LOCAL.format(LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneOffset.UTC)) + "Z"
+    }
 
     /** Duration string the provider expects on recurring events. */
     fun providerDuration(startMs: Long, endMs: Long, allDay: Boolean): String {

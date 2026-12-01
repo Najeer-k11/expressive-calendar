@@ -67,11 +67,9 @@ fun is24h(): Boolean = DateFormat.is24HourFormat(LocalContext.current)
 fun formatTime(t: LocalTime, h24: Boolean): String =
     t.format(DateTimeFormatter.ofPattern(if (h24) "HH:mm" else "h:mm a", Locale.getDefault()))
 
-fun formatShortDate(d: LocalDate): String =
-    d.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault()))
+fun formatShortDate(d: LocalDate): String = d.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault()))
 
-fun formatLongDate(d: LocalDate): String =
-    d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault()))
+fun formatLongDate(d: LocalDate): String = d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault()))
 
 fun relativeDayLabel(d: LocalDate, today: LocalDate = LocalDate.now()): String = when (d) {
     today -> "Today"
@@ -82,8 +80,11 @@ fun relativeDayLabel(d: LocalDate, today: LocalDate = LocalDate.now()): String =
 
 fun eventTimeLabel(e: EventInstance, day: LocalDate, h24: Boolean): String {
     if (e.allDay) {
-        return if (e.firstDay == e.lastDay) "All day"
-        else "All day · day ${day.toEpochDay() - e.firstDay.toEpochDay() + 1} of ${e.lastDay.toEpochDay() - e.firstDay.toEpochDay() + 1}"
+        return if (e.firstDay == e.lastDay) {
+            "All day"
+        } else {
+            "All day · day ${day.toEpochDay() - e.firstDay.toEpochDay() + 1} of ${e.lastDay.toEpochDay() - e.firstDay.toEpochDay() + 1}"
+        }
     }
     val startsToday = e.start.toLocalDate() == day
     val endsToday = e.end.toLocalDate() == day || (e.end.toLocalTime() == LocalTime.MIDNIGHT && e.end.toLocalDate() == day.plusDays(1))
@@ -98,8 +99,11 @@ fun eventTimeLabel(e: EventInstance, day: LocalDate, h24: Boolean): String {
 fun formatRange(start: LocalDateTime, end: LocalDateTime, allDay: Boolean, h24: Boolean): String {
     return if (allDay) {
         val last = if (end > start) end.minusNanos(1).toLocalDate() else start.toLocalDate()
-        if (last == start.toLocalDate()) formatLongDate(start.toLocalDate())
-        else "${formatShortDate(start.toLocalDate())} – ${formatShortDate(last)}"
+        if (last == start.toLocalDate()) {
+            formatLongDate(start.toLocalDate())
+        } else {
+            "${formatShortDate(start.toLocalDate())} – ${formatShortDate(last)}"
+        }
     } else if (start.toLocalDate() == end.toLocalDate()) {
         "${formatLongDate(start.toLocalDate())}\n${formatTime(start.toLocalTime(), h24)} – ${formatTime(end.toLocalTime(), h24)}"
     } else {
@@ -113,13 +117,7 @@ fun formatRange(start: LocalDateTime, end: LocalDateTime, allDay: Boolean, h24: 
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-fun SheetHeaderButton(
-    text: String,
-    primary: Boolean,
-    onClick: () -> Unit,
-    icon: ImageVector? = null,
-    enabled: Boolean = true,
-) {
+fun SheetHeaderButton(text: String, primary: Boolean, onClick: () -> Unit, icon: ImageVector? = null, enabled: Boolean = true) {
     Row(
         modifier = Modifier
             .height(46.dp)
@@ -129,12 +127,12 @@ fun SheetHeaderButton(
                     !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = .10f)
                     primary -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = .70f)
-                },
+                }
             )
             .luminousElasticClickable(enabled = enabled, shape = RoundedCornerShape(18.dp), onClick = onClick)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.Center
     ) {
         val fg = when {
             !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
@@ -158,9 +156,9 @@ fun SettingIcon(icon: ImageVector, tint: Color? = null) {
             .clip(RoundedCornerShape(15.dp))
             .background(
                 tint?.copy(alpha = if (dark) .9f else .22f)
-                    ?: if (dark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                    ?: if (dark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
             ),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.Center
     ) {
         Icon(
             icon,
@@ -171,20 +169,13 @@ fun SettingIcon(icon: ImageVector, tint: Color? = null) {
                 dark -> MaterialTheme.colorScheme.onPrimary
                 else -> MaterialTheme.colorScheme.onPrimaryContainer
             },
-            modifier = Modifier.size(23.dp),
+            modifier = Modifier.size(23.dp)
         )
     }
 }
 
 @Composable
-fun <T> ChoicePickerDialog(
-    title: String,
-    value: T,
-    options: List<T>,
-    label: (T) -> String,
-    onDismiss: () -> Unit,
-    onSelect: (T) -> Unit,
-) {
+fun <T> ChoicePickerDialog(title: String, value: T, options: List<T>, label: (T) -> String, onDismiss: () -> Unit, onSelect: (T) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -198,7 +189,7 @@ fun <T> ChoicePickerDialog(
                             .clip(RoundedCornerShape(16.dp))
                             .clickable(onClick = { onSelect(option) })
                             .padding(horizontal = 8.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioButton(selected = option == value, onClick = null)
                         Spacer(Modifier.width(8.dp))
@@ -206,7 +197,7 @@ fun <T> ChoicePickerDialog(
                     }
                 }
             }
-        },
+        }
     )
 }
 
@@ -218,19 +209,17 @@ private val TileShape = RoundedCornerShape(24.dp)
 
 /** An event as a tonal tile, the calendar's equivalent of the clock's alarm tile. */
 @Composable
-fun EventTile(
-    event: EventInstance,
-    day: LocalDate,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun EventTile(event: EventInstance, day: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val h24 = is24h()
     val now = LocalDateTime.now()
     val past = event.end < now && !event.allDay
     val container by animateColorAsState(
-        if (MaterialTheme.colorScheme.surface.luminanceIsDark()) MaterialTheme.colorScheme.surfaceContainer
-        else MaterialTheme.colorScheme.surfaceContainerLow,
-        label = "eventTile",
+        if (MaterialTheme.colorScheme.surface.luminanceIsDark()) {
+            MaterialTheme.colorScheme.surfaceContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        label = "eventTile"
     )
     val accent = Color(event.color)
     Row(
@@ -242,14 +231,14 @@ fun EventTile(
             .luminousElasticClickable(shape = TileShape, maxStretchPercent = .03f, maxTranslateDp = 1.2.dp, onClick = onClick)
             .padding(start = 14.dp, end = 18.dp, top = 14.dp, bottom = 14.dp)
             .then(if (past) Modifier.alphaFade(.6f) else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
                 .width(6.dp)
                 .height(44.dp)
                 .clip(CircleShape)
-                .background(accent),
+                .background(accent)
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -258,14 +247,14 @@ fun EventTile(
                 style = MaterialTheme.typography.titleMediumEmphasized,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     eventTimeLabel(event, day, h24),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (event.recurring) {
                     Spacer(Modifier.width(6.dp))
@@ -281,7 +270,7 @@ fun EventTile(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -302,27 +291,35 @@ fun HolidayTile(holiday: Holiday, onClick: () -> Unit, modifier: Modifier = Modi
             .background(bg, TileShape)
             .luminousElasticClickable(shape = TileShape, maxStretchPercent = .03f, maxTranslateDp = 1.2.dp, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
                 .size(44.dp)
                 .clip(MaterialShapes.Cookie9Sided.toShape())
                 .background(if (public) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.tertiaryContainer),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Icon(
-                Icons.Outlined.Celebration, null, Modifier.size(22.dp),
-                tint = if (public) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onTertiaryContainer,
+                Icons.Outlined.Celebration,
+                null,
+                Modifier.size(22.dp),
+                tint = if (public) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onTertiaryContainer
             )
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(holiday.name, style = MaterialTheme.typography.titleMediumEmphasized, color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                holiday.name,
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                color = fg,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(
                 (if (public) "Public holiday" else "Observance") + " · " + holiday.countries.joinToString { countryName(it) },
                 style = MaterialTheme.typography.bodyMedium,
-                color = fg.copy(alpha = .75f),
+                color = fg.copy(alpha = .75f)
             )
         }
     }
@@ -336,7 +333,7 @@ fun EmptyDayCard(text: String, actionLabel: String, onAction: () -> Unit) {
             .clip(TileShape)
             .border(1.25.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f), TileShape)
             .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(12.dp))

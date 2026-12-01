@@ -37,7 +37,7 @@ private data class Alert(
     val allDay: Boolean,
     val title: String,
     val location: String?,
-    val color: Int,
+    val color: Int
 ) {
     val notificationId: Int get() = (eventId * 31 + begin).hashCode()
 }
@@ -76,7 +76,7 @@ object ReminderNotifications {
             NotificationChannel(CHANNEL_ID, "Event reminders", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Alerts for events with a reminder"
                 enableVibration(true)
-            },
+            }
         )
     }
 
@@ -98,14 +98,16 @@ object ReminderNotifications {
         val pm = context.packageManager
         val viewers = pm.queryIntentActivities(
             Intent(Intent.ACTION_VIEW).setDataAndType(
-                ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, 1), "vnd.android.cursor.item/event",
+                ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, 1),
+                "vnd.android.cursor.item/event"
             ),
-            0,
+            0
         ).map { it.activityInfo }
         // The calendar provider ("Calendar Storage") also receives the broadcast, but only
         // launchable apps post notifications.
         val receivers = pm.queryBroadcastReceivers(
-            Intent(CalendarContract.ACTION_EVENT_REMINDER, Uri.parse("content://com.android.calendar/0")), 0,
+            Intent(CalendarContract.ACTION_EVENT_REMINDER, Uri.parse("content://com.android.calendar/0")),
+            0
         ).map { it.activityInfo }.filter { pm.getLaunchIntentForPackage(it.packageName) != null }
         return (viewers + receivers)
             .firstOrNull { it.packageName != context.packageName }
@@ -122,17 +124,24 @@ object ReminderNotifications {
         context.contentResolver.query(
             CalendarAlerts.CONTENT_URI,
             arrayOf(
-                CalendarAlerts._ID, CalendarAlerts.EVENT_ID, CalendarAlerts.BEGIN, CalendarAlerts.END,
-                CalendarAlerts.ALL_DAY, CalendarAlerts.TITLE, CalendarAlerts.EVENT_LOCATION,
-                CalendarAlerts.DISPLAY_COLOR,
+                CalendarAlerts._ID,
+                CalendarAlerts.EVENT_ID,
+                CalendarAlerts.BEGIN,
+                CalendarAlerts.END,
+                CalendarAlerts.ALL_DAY,
+                CalendarAlerts.TITLE,
+                CalendarAlerts.EVENT_LOCATION,
+                CalendarAlerts.DISPLAY_COLOR
             ),
             "${CalendarAlerts.STATE} = ? AND ${CalendarAlerts.ALARM_TIME} <= ? AND " +
                 "${CalendarAlerts.ALARM_TIME} > ? AND ${CalendarAlerts.END} > ? AND ${CalendarAlerts.VISIBLE} = 1",
             arrayOf(
-                CalendarAlerts.STATE_SCHEDULED.toString(), now.toString(),
-                (now - LOOKBACK_MS).toString(), now.toString(),
+                CalendarAlerts.STATE_SCHEDULED.toString(),
+                now.toString(),
+                (now - LOOKBACK_MS).toString(),
+                now.toString()
             ),
-            "${CalendarAlerts.BEGIN} ASC",
+            "${CalendarAlerts.BEGIN} ASC"
         )?.use { c ->
             while (c.moveToNext()) {
                 alerts += Alert(
@@ -143,7 +152,7 @@ object ReminderNotifications {
                     allDay = c.getInt(4) == 1,
                     title = c.getString(5)?.ifBlank { null } ?: "(No title)",
                     location = c.getString(6)?.ifBlank { null },
-                    color = c.getInt(7),
+                    color = c.getInt(7)
                 )
             }
         }
@@ -156,13 +165,14 @@ object ReminderNotifications {
         if (!canPost(context)) return
         ensureChannel(context)
         val open = PendingIntent.getActivity(
-            context, a.notificationId,
+            context,
+            a.notificationId,
             Intent(context, MainActivity::class.java)
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra(EXTRA_EVENT_ID, a.eventId)
                 .putExtra(EXTRA_BEGIN, a.begin)
                 .putExtra(EXTRA_ALL_DAY, a.allDay),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val snooze = actionIntent(context, ACTION_SNOOZE, a)
         val dismiss = actionIntent(context, ACTION_DISMISS, a)
@@ -194,16 +204,19 @@ object ReminderNotifications {
             return "All day · " + DateUtils.formatDateRange(context, a.begin, maxOf(a.begin, a.end - 1), flags)
         }
         var flags = DateUtils.FORMAT_SHOW_TIME
-        if (!DateUtils.isToday(a.begin)) flags = flags or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL
+        if (!DateUtils.isToday(a.begin)) {
+            flags =
+                flags or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL
+        }
         return DateUtils.formatDateRange(context, a.begin, a.end, flags)
     }
 
-    private fun actionIntent(context: Context, action: String, a: Alert): PendingIntent =
-        PendingIntent.getBroadcast(
-            context, a.notificationId,
-            Intent(context, ReminderActionReceiver::class.java).setAction(action).putAlert(a),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+    private fun actionIntent(context: Context, action: String, a: Alert): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        a.notificationId,
+        Intent(context, ReminderActionReceiver::class.java).setAction(action).putAlert(a),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
 
     private fun Intent.putAlert(a: Alert): Intent = this
         .putExtra(EXTRA_ALERT_ID, a.alertId)
@@ -223,7 +236,7 @@ object ReminderNotifications {
         allDay = getBooleanExtra(EXTRA_ALL_DAY, false),
         title = getStringExtra(EXTRA_TITLE) ?: "(No title)",
         location = getStringExtra(EXTRA_LOCATION),
-        color = getIntExtra(EXTRA_COLOR, 0),
+        color = getIntExtra(EXTRA_COLOR, 0)
     )
 
     private fun setState(context: Context, alertId: Long, state: Int) {
@@ -232,7 +245,8 @@ object ReminderNotifications {
             context.contentResolver.update(
                 ContentUris.withAppendedId(CalendarAlerts.CONTENT_URI, alertId),
                 ContentValues().apply { put(CalendarAlerts.STATE, state) },
-                null, null,
+                null,
+                null
             )
         }
     }
@@ -241,12 +255,14 @@ object ReminderNotifications {
         val a = intent.getAlert()
         when (intent.action) {
             ACTION_DISMISS -> setState(context, a.alertId, CalendarAlerts.STATE_DISMISSED)
+
             ACTION_SNOOZE -> {
                 NotificationManagerCompat.from(context).cancel(a.notificationId)
                 val fire = PendingIntent.getBroadcast(
-                    context, a.notificationId,
+                    context,
+                    a.notificationId,
                     Intent(context, ReminderActionReceiver::class.java).setAction(ACTION_SNOOZE_FIRE).putAlert(a),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
                 // Exact, or a "10 minute" snooze can drift to 17+ (calendar apps may use exact alarms).
                 val am = context.getSystemService(AlarmManager::class.java)
@@ -257,6 +273,7 @@ object ReminderNotifications {
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, fire)
                 }
             }
+
             ACTION_SNOOZE_FIRE -> post(context, a)
         }
     }

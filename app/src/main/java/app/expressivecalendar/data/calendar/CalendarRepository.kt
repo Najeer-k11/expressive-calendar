@@ -32,7 +32,7 @@ data class DeviceCalendar(
     val accountType: String,
     val color: Int,
     val writable: Boolean,
-    val visible: Boolean,
+    val visible: Boolean
 )
 
 /** One occurrence of an event on the calendar (a recurring event yields many). */
@@ -47,7 +47,7 @@ data class EventInstance(
     val end: LocalDateTime,
     val color: Int,
     val recurring: Boolean,
-    val beginMillis: Long,
+    val beginMillis: Long
 ) {
     /** First and last calendar day this instance touches (end-exclusive handling for midnight ends). */
     val firstDay: LocalDate get() = start.toLocalDate()
@@ -89,7 +89,7 @@ data class EventDraft(
     val repeat: Repeat = Repeat.NONE,
     /** Preserved verbatim when the user doesn't touch the repeat option. */
     val rawRrule: String? = null,
-    val reminderMinutes: Int = 10,
+    val reminderMinutes: Int = 10
 )
 
 class CalendarRepository(private val context: Context) {
@@ -112,11 +112,17 @@ class CalendarRepository(private val context: Context) {
         resolver.query(
             Calendars.CONTENT_URI,
             arrayOf(
-                Calendars._ID, Calendars.CALENDAR_DISPLAY_NAME, Calendars.ACCOUNT_NAME,
-                Calendars.ACCOUNT_TYPE, Calendars.CALENDAR_COLOR, Calendars.CALENDAR_ACCESS_LEVEL,
-                Calendars.VISIBLE,
+                Calendars._ID,
+                Calendars.CALENDAR_DISPLAY_NAME,
+                Calendars.ACCOUNT_NAME,
+                Calendars.ACCOUNT_TYPE,
+                Calendars.CALENDAR_COLOR,
+                Calendars.CALENDAR_ACCESS_LEVEL,
+                Calendars.VISIBLE
             ),
-            null, null, "${Calendars.ACCOUNT_NAME} ASC, ${Calendars.CALENDAR_DISPLAY_NAME} ASC",
+            null,
+            null,
+            "${Calendars.ACCOUNT_NAME} ASC, ${Calendars.CALENDAR_DISPLAY_NAME} ASC"
         )?.use { c ->
             while (c.moveToNext()) {
                 out += DeviceCalendar(
@@ -126,60 +132,59 @@ class CalendarRepository(private val context: Context) {
                     accountType = c.getString(3) ?: "",
                     color = c.getInt(4),
                     writable = c.getInt(5) >= Calendars.CAL_ACCESS_CONTRIBUTOR,
-                    visible = c.getInt(6) == 1,
+                    visible = c.getInt(6) == 1
                 )
             }
         }
         out
     }
 
-    suspend fun instances(from: LocalDate, toExclusive: LocalDate): List<EventInstance> =
-        withContext(Dispatchers.IO) {
-            val zone = ZoneId.systemDefault()
-            // Pad a day either side: all-day events are stored at UTC midnight, which can fall on
-            // the neighbouring local day for zones far from UTC.
-            val begin = from.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-            val end = toExclusive.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-            val uri = Instances.CONTENT_URI.buildUpon().also {
-                ContentUris.appendId(it, begin)
-                ContentUris.appendId(it, end)
-            }.build()
-            val out = mutableListOf<EventInstance>()
-            resolver.query(
-                uri,
-                arrayOf(
-                    Instances.EVENT_ID, Instances.CALENDAR_ID, Instances.TITLE,
-                    Instances.EVENT_LOCATION, Instances.DESCRIPTION, Instances.ALL_DAY,
-                    Instances.BEGIN, Instances.END, Instances.DISPLAY_COLOR, Instances.RRULE,
-                    Instances.VISIBLE,
-                ),
-                "${Instances.VISIBLE} = 1",
-                null,
-                "${Instances.BEGIN} ASC",
-            )?.use { c ->
-                while (c.moveToNext()) {
-                    val allDay = c.getInt(5) == 1
-                    val tz = if (allDay) ZoneOffset.UTC else zone
-                    val s = LocalDateTime.ofInstant(Instant.ofEpochMilli(c.getLong(6)), tz)
-                    val e = LocalDateTime.ofInstant(Instant.ofEpochMilli(c.getLong(7)), tz)
-                    val inst = EventInstance(
-                        eventId = c.getLong(0),
-                        calendarId = c.getLong(1),
-                        title = c.getString(2)?.ifBlank { null } ?: "(No title)",
-                        location = c.getString(3)?.ifBlank { null },
-                        description = c.getString(4)?.ifBlank { null },
-                        allDay = allDay,
-                        start = s,
-                        end = maxOf(e, s),
-                        color = c.getInt(8),
-                        recurring = !c.getString(9).isNullOrBlank(),
-                        beginMillis = c.getLong(6),
-                    )
-                    if (!inst.lastDay.isBefore(from) && inst.firstDay.isBefore(toExclusive)) out += inst
-                }
+    suspend fun instances(from: LocalDate, toExclusive: LocalDate): List<EventInstance> = withContext(Dispatchers.IO) {
+        val zone = ZoneId.systemDefault()
+        // Pad a day either side: all-day events are stored at UTC midnight, which can fall on
+        // the neighbouring local day for zones far from UTC.
+        val begin = from.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = toExclusive.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val uri = Instances.CONTENT_URI.buildUpon().also {
+            ContentUris.appendId(it, begin)
+            ContentUris.appendId(it, end)
+        }.build()
+        val out = mutableListOf<EventInstance>()
+        resolver.query(
+            uri,
+            arrayOf(
+                Instances.EVENT_ID, Instances.CALENDAR_ID, Instances.TITLE,
+                Instances.EVENT_LOCATION, Instances.DESCRIPTION, Instances.ALL_DAY,
+                Instances.BEGIN, Instances.END, Instances.DISPLAY_COLOR, Instances.RRULE,
+                Instances.VISIBLE
+            ),
+            "${Instances.VISIBLE} = 1",
+            null,
+            "${Instances.BEGIN} ASC"
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val allDay = c.getInt(5) == 1
+                val tz = if (allDay) ZoneOffset.UTC else zone
+                val s = LocalDateTime.ofInstant(Instant.ofEpochMilli(c.getLong(6)), tz)
+                val e = LocalDateTime.ofInstant(Instant.ofEpochMilli(c.getLong(7)), tz)
+                val inst = EventInstance(
+                    eventId = c.getLong(0),
+                    calendarId = c.getLong(1),
+                    title = c.getString(2)?.ifBlank { null } ?: "(No title)",
+                    location = c.getString(3)?.ifBlank { null },
+                    description = c.getString(4)?.ifBlank { null },
+                    allDay = allDay,
+                    start = s,
+                    end = maxOf(e, s),
+                    color = c.getInt(8),
+                    recurring = !c.getString(9).isNullOrBlank(),
+                    beginMillis = c.getLong(6)
+                )
+                if (!inst.lastDay.isBefore(from) && inst.firstDay.isBefore(toExclusive)) out += inst
             }
-            out.sortedWith(compareBy<EventInstance>({ !it.allDay }, { it.start }))
         }
+        out.sortedWith(compareBy<EventInstance>({ !it.allDay }, { it.start }))
+    }
 
     /** Loads the whole series for editing (not just one occurrence). */
     suspend fun loadDraft(eventId: Long): EventDraft? = withContext(Dispatchers.IO) {
@@ -188,16 +193,21 @@ class CalendarRepository(private val context: Context) {
             ContentUris.withAppendedId(Events.CONTENT_URI, eventId),
             arrayOf(
                 Events.CALENDAR_ID, Events.TITLE, Events.EVENT_LOCATION, Events.DESCRIPTION,
-                Events.ALL_DAY, Events.DTSTART, Events.DTEND, Events.DURATION, Events.RRULE,
+                Events.ALL_DAY, Events.DTSTART, Events.DTEND, Events.DURATION, Events.RRULE
             ),
-            null, null, null,
+            null,
+            null,
+            null
         )?.use { c ->
             if (!c.moveToFirst()) return@use null
             val allDay = c.getInt(4) == 1
             val tz = if (allDay) ZoneOffset.UTC else zone
             val startMs = c.getLong(5)
-            val endMs = if (!c.isNull(6) && c.getLong(6) > 0) c.getLong(6)
-            else startMs + parseDuration(c.getString(7)).toMillis()
+            val endMs = if (!c.isNull(6) && c.getLong(6) > 0) {
+                c.getLong(6)
+            } else {
+                startMs + parseDuration(c.getString(7)).toMillis()
+            }
             val rrule = c.getString(8)
             EventDraft(
                 eventId = eventId,
@@ -209,13 +219,15 @@ class CalendarRepository(private val context: Context) {
                 start = LocalDateTime.ofInstant(Instant.ofEpochMilli(startMs), tz),
                 end = LocalDateTime.ofInstant(Instant.ofEpochMilli(maxOf(endMs, startMs)), tz),
                 repeat = Repeat.fromRrule(rrule),
-                rawRrule = rrule,
+                rawRrule = rrule
             )
         } ?: return@withContext null
         val reminder = resolver.query(
-            Reminders.CONTENT_URI, arrayOf(Reminders.MINUTES),
-            "${Reminders.EVENT_ID} = ?", arrayOf(eventId.toString()),
-            "${Reminders.MINUTES} ASC",
+            Reminders.CONTENT_URI,
+            arrayOf(Reminders.MINUTES),
+            "${Reminders.EVENT_ID} = ?",
+            arrayOf(eventId.toString()),
+            "${Reminders.MINUTES} ASC"
         )?.use { c -> if (c.moveToFirst()) c.getInt(0) else -1 } ?: -1
         draft.copy(reminderMinutes = reminder)
     }
@@ -229,7 +241,7 @@ class CalendarRepository(private val context: Context) {
             Triple(
                 s.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
                 e.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-                "UTC",
+                "UTC"
             )
         } else {
             val s = d.start.atZone(zone).toInstant().toEpochMilli()
@@ -255,7 +267,7 @@ class CalendarRepository(private val context: Context) {
                 val dur = endMs - startMs
                 put(
                     Events.DURATION,
-                    if (d.allDay) "P${(dur / 86_400_000L).coerceAtLeast(1)}D" else "P${dur / 1000}S",
+                    if (d.allDay) "P${(dur / 86_400_000L).coerceAtLeast(1)}D" else "P${dur / 1000}S"
                 )
             } else {
                 putNull(Events.RRULE)
@@ -271,11 +283,14 @@ class CalendarRepository(private val context: Context) {
         }
         resolver.delete(Reminders.CONTENT_URI, "${Reminders.EVENT_ID} = ?", arrayOf(id.toString()))
         if (d.reminderMinutes >= 0) {
-            resolver.insert(Reminders.CONTENT_URI, ContentValues().apply {
-                put(Reminders.EVENT_ID, id)
-                put(Reminders.MINUTES, d.reminderMinutes)
-                put(Reminders.METHOD, Reminders.METHOD_ALERT)
-            })
+            resolver.insert(
+                Reminders.CONTENT_URI,
+                ContentValues().apply {
+                    put(Reminders.EVENT_ID, id)
+                    put(Reminders.MINUTES, d.reminderMinutes)
+                    put(Reminders.METHOD, Reminders.METHOD_ALERT)
+                }
+            )
         }
         id
     }

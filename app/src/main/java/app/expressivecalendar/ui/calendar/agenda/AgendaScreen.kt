@@ -48,7 +48,7 @@ fun AgendaScreen(
     onEventClick: (EventInstance) -> Unit,
     onHolidayClick: (Holiday) -> Unit,
     onNewEvent: () -> Unit,
-    contentPadding: PaddingValues,
+    contentPadding: PaddingValues
 ) {
     val today = remember { LocalDate.now() }
     val days = remember(events, holidays) {
@@ -61,7 +61,7 @@ fun AgendaScreen(
         state = state,
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item(key = "title") {
             Column(Modifier.padding(start = 8.dp, bottom = 6.dp)) {
@@ -69,7 +69,7 @@ fun AgendaScreen(
                 Text(
                     "Next six months",
                     style = MaterialTheme.typography.titleLargeEmphasized,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -84,7 +84,7 @@ fun AgendaScreen(
                             if (m.year != today.year) " ${m.year}" else "",
                         style = MaterialTheme.typography.headlineSmallEmphasized,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 8.dp, top = 18.dp, bottom = 2.dp).animateItem(),
+                        modifier = Modifier.padding(start = 8.dp, top = 18.dp, bottom = 2.dp).animateItem()
                     )
                 }
             }
@@ -98,7 +98,7 @@ fun AgendaScreen(
                     onEventClick = onEventClick,
                     onHolidayClick = onHolidayClick,
                     onNewEvent = onNewEvent,
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier.animateItem()
                 )
             }
         }
@@ -115,7 +115,7 @@ private fun AgendaDay(
     onEventClick: (EventInstance) -> Unit,
     onHolidayClick: (Holiday) -> Unit,
     onNewEvent: () -> Unit,
-    modifier: Modifier,
+    modifier: Modifier
 ) {
     val cs = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -126,12 +126,12 @@ private fun AgendaDay(
                 .clip(RoundedCornerShape(20.dp))
                 .elasticClickable(onClick = onDayClick)
                 .padding(top = 4.dp, bottom = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()).uppercase(),
                 style = MaterialTheme.typography.labelMediumEmphasized,
-                color = if (isToday) cs.primary else cs.onSurfaceVariant,
+                color = if (isToday) cs.primary else cs.onSurfaceVariant
             )
             Spacer(Modifier.height(2.dp))
             Box(
@@ -139,13 +139,13 @@ private fun AgendaDay(
                     .size(52.dp)
                     .clip(if (isToday) MaterialShapes.Sunny.toShape() else MaterialShapes.Circle.toShape())
                     .background(if (isToday) cs.primary else androidx.compose.ui.graphics.Color.Transparent),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     day.dayOfMonth.toString(),
                     style = MaterialTheme.typography.headlineMediumEmphasized,
                     color = if (isToday) cs.onPrimary else cs.onSurface,
-                    textAlign = TextAlign.Center,
+                    textAlign = TextAlign.Center
                 )
             }
         }

@@ -85,7 +85,7 @@ fun BackupScreen(
     onRead: suspend (Uri) -> Result<List<IcsEvent>>,
     onImport: suspend (List<IcsEvent>, Long) -> Result<ImportResult>,
     onCreateLocalCalendar: () -> Unit,
-    onBack: () -> Unit,
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -104,7 +104,7 @@ fun BackupScreen(
         scope.launch {
             exportOutcome = onExport(chosen, uri).fold(
                 { n -> Outcome("Saved $n ${if (n == 1) "event" else "events"} to ${fileName(context, uri)}", true) },
-                { Outcome("Couldn't save the file: ${it.message ?: "unknown error"}", false) },
+                { Outcome("Couldn't save the file: ${it.message ?: "unknown error"}", false) }
             )
             busy = false
         }
@@ -130,7 +130,10 @@ fun BackupScreen(
                         file = fileName(context, uri) to events
                     }
                 },
-                { file = null; importOutcome = Outcome("That file couldn't be read as a calendar (.ics)", false) },
+                {
+                    file = null
+                    importOutcome = Outcome("That file couldn't be read as a calendar (.ics)", false)
+                }
             )
             busy = false
         }
@@ -140,13 +143,13 @@ fun BackupScreen(
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         Row(
             Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 "Backup",
                 style = MaterialTheme.typography.displaySmallEmphasized,
                 color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onBack) {
                 Icon(Icons.Rounded.Check, "Done", tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -163,7 +166,7 @@ fun BackupScreen(
                     leading = { CalendarDot(Color(cal.color)) },
                     title = cal.name,
                     subtitle = cal.account.ifBlank { null },
-                    selected = cal.id in chosen,
+                    selected = cal.id in chosen
                 ) { exportIds = if (cal.id in chosen) chosen - cal.id else chosen + cal.id }
             }
             Spacer(Modifier.height(12.dp))
@@ -171,7 +174,7 @@ fun BackupScreen(
                 text = if (chosen.size == 1) "Export 1 calendar" else "Export ${chosen.size} calendars",
                 icon = Icons.Outlined.FileDownload,
                 primary = true,
-                enabled = chosen.isNotEmpty() && !busy,
+                enabled = chosen.isNotEmpty() && !busy
             ) {
                 exportOutcome = null
                 createDoc.launch("calendar-backup-${LocalDate.now()}.ics")
@@ -188,7 +191,7 @@ fun BackupScreen(
             AnimatedVisibility(
                 visible = file != null,
                 enter = expandVertically(spring(dampingRatio = .8f, stiffness = 380f)) + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
+                exit = shrinkVertically() + fadeOut()
             ) {
                 val (name, events) = file ?: ("" to emptyList())
                 Column(Modifier.padding(top = 14.dp)) {
@@ -203,7 +206,7 @@ fun BackupScreen(
                             "Add to",
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(bottom = 8.dp),
+                            modifier = Modifier.padding(bottom = 8.dp)
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             writable.forEach { cal ->
@@ -214,7 +217,7 @@ fun BackupScreen(
                                     leadingIcon = {
                                         Box(Modifier.size(FilterChipDefaults.IconSize).clip(CircleShape).background(Color(cal.color)))
                                     },
-                                    shape = CircleShape,
+                                    shape = CircleShape
                                 )
                             }
                         }
@@ -222,14 +225,18 @@ fun BackupScreen(
                         val count = events.count { it.recurrenceId == null }
                         PillButton(
                             if (count == 1) "Import 1 event" else "Import $count events",
-                            Icons.Rounded.Check, primary = true, enabled = target != null && !busy,
+                            Icons.Rounded.Check,
+                            primary = true,
+                            enabled = target != null && !busy
                         ) {
                             val cal = target ?: return@PillButton
                             busy = true
                             scope.launch {
                                 importOutcome = onImport(events, cal).fold(
-                                    { r -> Outcome(importSummary(r), r.failed == 0); },
-                                    { Outcome("Import failed: ${it.message ?: "unknown error"}", false) },
+                                    { r ->
+                                        Outcome(importSummary(r), r.failed == 0)
+                                    },
+                                    { Outcome("Import failed: ${it.message ?: "unknown error"}", false) }
                                 )
                                 if (importOutcome?.ok == true) file = null
                                 busy = false
@@ -252,12 +259,11 @@ private fun importSummary(r: ImportResult): String = buildList {
     if (r.failed > 0) add("${r.failed} couldn't be added")
 }.joinToString(" · ")
 
-private fun fileName(context: android.content.Context, uri: Uri): String =
-    runCatching {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (c.moveToFirst()) c.getString(0) else null
-        }
-    }.getOrNull() ?: "the file"
+private fun fileName(context: android.content.Context, uri: Uri): String = runCatching {
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+        if (c.moveToFirst()) c.getString(0) else null
+    }
+}.getOrNull() ?: "the file"
 
 @Composable
 private fun Blurb(text: String) {
@@ -283,20 +289,24 @@ private fun FoundTile(name: String, events: List<IcsEvent>) {
             .clip(TileShape)
             .background(MaterialTheme.colorScheme.secondaryContainer)
             .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             Modifier
                 .size(52.dp)
-                .graphicsLayer { scaleX = pop.value; scaleY = pop.value; rotationZ = (1 - pop.value) * -60f }
+                .graphicsLayer {
+                    scaleX = pop.value
+                    scaleY = pop.value
+                    rotationZ = (1 - pop.value) * -60f
+                }
                 .clip(MaterialShapes.SoftBurst.toShape())
                 .background(MaterialTheme.colorScheme.secondary),
-            contentAlignment = Alignment.Center,
+            contentAlignment = Alignment.Center
         ) {
             Text(
                 if (series.size > 999) "999+" else series.size.toString(),
                 style = MaterialTheme.typography.labelLargeEmphasized,
-                color = MaterialTheme.colorScheme.onSecondary,
+                color = MaterialTheme.colorScheme.onSecondary
             )
         }
         Spacer(Modifier.width(14.dp))
@@ -304,13 +314,13 @@ private fun FoundTile(name: String, events: List<IcsEvent>) {
             Text(
                 if (series.size == 1) "1 event found" else "${series.size} events found",
                 style = MaterialTheme.typography.titleMediumEmphasized,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
             )
             Text(
                 listOfNotNull(name, if (repeating > 0) "$repeating repeating" else null).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = .8f),
-                maxLines = 2,
+                maxLines = 2
             )
         }
     }
@@ -329,7 +339,7 @@ internal fun PillButton(text: String, icon: ImageVector?, primary: Boolean, enab
             .background(bg, CircleShape)
             .luminousElasticClickable(enabled = enabled, shape = CircleShape, maxStretchPercent = .03f, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.Center
     ) {
         if (icon != null) {
             Icon(icon, null, Modifier.size(20.dp), tint = fg)
@@ -345,14 +355,16 @@ private fun OutcomeLine(outcome: Outcome?) {
         val o = outcome ?: return@AnimatedVisibility
         Row(Modifier.fillMaxWidth().padding(top = 12.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                if (o.ok) Icons.Rounded.Check else Icons.Rounded.ErrorOutline, null, Modifier.size(18.dp),
-                tint = if (o.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                if (o.ok) Icons.Rounded.Check else Icons.Rounded.ErrorOutline,
+                null,
+                Modifier.size(18.dp),
+                tint = if (o.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
             )
             Spacer(Modifier.width(8.dp))
             Text(
                 o.text,
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (o.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                color = if (o.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
             )
         }
     }
