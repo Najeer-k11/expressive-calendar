@@ -1,0 +1,26 @@
+# Formatting rules for ktlint and IDEs. Run `./gradlew ktlintFormat` to apply, `./gradlew ktlintCheck` to verify.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+max_line_length = 140
+# Composables are PascalCase functions.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# Compose code reads better with these off.
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_backing-property-naming = disabled
+ktlint_standard_property-naming = disabled
+
+[*.{yml,yaml,xml,json}]
+indent_size = 2
+
+[*.xml]
+indent_size = 4

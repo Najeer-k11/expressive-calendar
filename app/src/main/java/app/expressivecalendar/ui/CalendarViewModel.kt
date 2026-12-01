@@ -6,22 +6,25 @@ import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import app.expressivecalendar.data.CalendarBackup
-import app.expressivecalendar.data.CalendarRepository
-import app.expressivecalendar.data.IcsEvent
-import app.expressivecalendar.data.ImportResult
-import app.expressivecalendar.data.CalendarSettings
-import app.expressivecalendar.data.Country
-import app.expressivecalendar.data.DeviceCalendar
-import app.expressivecalendar.data.EventDraft
-import app.expressivecalendar.data.EventInstance
-import app.expressivecalendar.data.Holiday
-import app.expressivecalendar.data.HolidayRepository
-import app.expressivecalendar.data.SettingsStore
-import app.expressivecalendar.data.countryName
-import app.expressivecalendar.data.mergeHolidays
+import app.expressivecalendar.data.backup.CalendarBackup
+import app.expressivecalendar.data.backup.IcsEvent
+import app.expressivecalendar.data.backup.ImportResult
+import app.expressivecalendar.data.calendar.CalendarRepository
+import app.expressivecalendar.data.calendar.DeviceCalendar
+import app.expressivecalendar.data.calendar.EventDraft
+import app.expressivecalendar.data.calendar.EventInstance
+import app.expressivecalendar.data.holidays.Country
+import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.data.holidays.HolidayRepository
+import app.expressivecalendar.data.holidays.countryName
+import app.expressivecalendar.data.holidays.mergeHolidays
+import app.expressivecalendar.data.settings.CalendarSettings
+import app.expressivecalendar.data.settings.CalendarView
+import app.expressivecalendar.data.settings.SettingsStore
 import app.expressivecalendar.notify.ReminderNotifications
-import app.expressivecalendar.widget.MonthWidgetProvider
+import app.expressivecalendar.widget.WidgetKit
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -38,8 +41,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.YearMonth
 
 /** The date range currently worth having in memory. */
 private data class Window(val from: LocalDate, val toExclusive: LocalDate)
@@ -61,6 +62,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
     val hasPermission = _hasPermission.asStateFlow()
 
     private val _notificationsAllowed = MutableStateFlow(ReminderNotifications.canPost(app))
+
     /** Whether the system lets us post notifications (permission + app-level switch). */
     val notificationsAllowed = _notificationsAllowed.asStateFlow()
 
@@ -78,6 +80,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
     val selectedDate = _selectedDate.asStateFlow()
 
     private val _holidayStatus = MutableStateFlow<String?>(null)
+
     /** Human-readable problem with holiday loading, or null when fine. */
     val holidayStatus = _holidayStatus.asStateFlow()
 
@@ -100,12 +103,15 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         combine(_hasPermission, window, settings.map { it.hiddenCalendarIds }.distinctUntilChanged(), refreshTick) { p, w, hidden, _ ->
             Triple(p, w, hidden)
         }.flatMapLatest { (granted, w, hidden) ->
-            if (!granted) kotlinx.coroutines.flow.flowOf(emptyMap())
-            else calendarsRepo.changes().mapLatest {
-                val list = runCatching { calendarsRepo.instances(w.from, w.toExclusive) }
-                    .getOrDefault(emptyList())
-                    .filter { it.calendarId !in hidden }
-                indexByDay(list, w)
+            if (!granted) {
+                kotlinx.coroutines.flow.flowOf(emptyMap())
+            } else {
+                calendarsRepo.changes().mapLatest {
+                    val list = runCatching { calendarsRepo.instances(w.from, w.toExclusive) }
+                        .getOrDefault(emptyList())
+                        .filter { it.calendarId !in hidden }
+                    indexByDay(list, w)
+                }
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -113,7 +119,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         combine(
             window,
             settings.map { it.showHolidays to it.effectiveCountries }.distinctUntilChanged(),
-            refreshTick,
+            refreshTick
         ) { w, (show, ccs), _ -> Triple(w, show, ccs) }
             .mapLatest { (w, show, ccs) ->
                 if (!show) return@mapLatest emptyMap()
@@ -124,7 +130,9 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
                 val missing = perCountry.filterValues { it.isEmpty() }.keys
                 _holidayStatus.value = if (missing.isNotEmpty()) {
                     "No holidays found for ${missing.joinToString { countryName(it) }}. Check your connection."
-                } else null
+                } else {
+                    null
+                }
                 mergeHolidays(perCountry.values.flatten()).groupBy { it.date }
             }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -162,8 +170,7 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
         _notificationsAllowed.value = ReminderNotifications.canPost(getApplication())
     }
 
-    fun notificationsEnabled(s: CalendarSettings): Boolean =
-        s.eventNotifications ?: (otherReminderApp == null)
+    fun notificationsEnabled(s: CalendarSettings): Boolean = s.eventNotifications ?: (otherReminderApp == null)
 
     fun openEvent(eventId: Long, beginMillis: Long, allDay: Boolean) {
         val zone = if (allDay) java.time.ZoneOffset.UTC else java.time.ZoneId.systemDefault()
@@ -173,6 +180,19 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
 
     fun consumePendingOpen() {
         _pendingOpen.value = null
+    }
+
+    /** A tab to switch to, from tapping a day on a widget. */
+    private val _pendingView = MutableStateFlow<CalendarView?>(null)
+    val pendingView = _pendingView.asStateFlow()
+
+    fun openDay(date: LocalDate) {
+        select(date)
+        _pendingView.value = CalendarView.DAY
+    }
+
+    fun consumePendingView() {
+        _pendingView.value = null
     }
 
     fun select(date: LocalDate) {
@@ -208,29 +228,27 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
             val r = runCatching { calendarsRepo.save(draft) }
             r.exceptionOrNull()?.let { android.util.Log.e("ExpressiveCalendar", "save failed", it) }
             onDone(r)
-            MonthWidgetProvider.refresh(getApplication())
+            WidgetKit.refreshAll(getApplication())
         }
     }
 
     fun deleteEvent(eventId: Long) {
         viewModelScope.launch {
             runCatching { calendarsRepo.delete(eventId) }
-            MonthWidgetProvider.refresh(getApplication())
+            WidgetKit.refreshAll(getApplication())
         }
     }
 
-    suspend fun exportIcs(calendarIds: Set<Long>, to: android.net.Uri): Result<Int> =
-        runCatching { backup.export(calendarIds, to) }
-            .onFailure { android.util.Log.e("ExpressiveCalendar", "export failed", it) }
+    suspend fun exportIcs(calendarIds: Set<Long>, to: android.net.Uri): Result<Int> = runCatching { backup.export(calendarIds, to) }
+        .onFailure { android.util.Log.e("ExpressiveCalendar", "export failed", it) }
 
-    suspend fun readIcs(from: android.net.Uri): Result<List<IcsEvent>> =
-        runCatching { backup.read(from) }
-            .onFailure { android.util.Log.e("ExpressiveCalendar", "read failed", it) }
+    suspend fun readIcs(from: android.net.Uri): Result<List<IcsEvent>> = runCatching { backup.read(from) }
+        .onFailure { android.util.Log.e("ExpressiveCalendar", "read failed", it) }
 
     suspend fun importIcs(events: List<IcsEvent>, calendarId: Long): Result<ImportResult> =
         runCatching { backup.import(events, calendarId) }
             .onFailure { android.util.Log.e("ExpressiveCalendar", "import failed", it) }
-            .also { MonthWidgetProvider.refresh(getApplication()) }
+            .also { WidgetKit.refreshAll(getApplication()) }
 
     fun createLocalCalendar() {
         viewModelScope.launch {

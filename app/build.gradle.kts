@@ -47,7 +47,7 @@ android {
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+                "proguard-rules.pro"
             )
         }
         debug {
@@ -82,7 +82,7 @@ android {
                 "/META-INF/*.version",
                 "/META-INF/com.android.tools/**",
                 "/kotlin/**",
-                "/DebugProbesKt.bin",
+                "/DebugProbesKt.bin"
             )
         }
     }
@@ -95,7 +95,7 @@ kotlin {
             "androidx.compose.material3.ExperimentalMaterial3Api",
             "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
             "androidx.compose.foundation.ExperimentalFoundationApi",
-            "androidx.compose.ui.text.ExperimentalTextApi",
+            "androidx.compose.ui.text.ExperimentalTextApi"
         )
     }
 }

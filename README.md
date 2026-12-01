@@ -24,15 +24,15 @@ Soft morphing shapes, frosted glass, variable type, and your events from the cal
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/month.webp" width="220" alt="Month view"/><br/><sub><b>Month</b></sub></td>
-    <td align="center"><img src="docs/screenshots/agenda.webp" width="220" alt="Agenda view"/><br/><sub><b>Agenda</b></sub></td>
+    <td align="center"><img src="docs/screenshots/week.webp" width="220" alt="Week view"/><br/><sub><b>Week</b></sub></td>
     <td align="center"><img src="docs/screenshots/day.webp" width="220" alt="Day view"/><br/><sub><b>Day</b></sub></td>
-    <td align="center"><img src="docs/screenshots/editor.webp" width="220" alt="New event sheet"/><br/><sub><b>New event</b></sub></td>
+    <td align="center"><img src="docs/screenshots/agenda.webp" width="220" alt="Agenda view"/><br/><sub><b>Agenda</b></sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/editor.webp" width="220" alt="New event sheet"/><br/><sub><b>New event</b></sub></td>
     <td align="center"><img src="docs/screenshots/settings.webp" width="220" alt="Settings"/><br/><sub><b>Settings</b></sub></td>
-    <td align="center"><img src="docs/screenshots/month-coral.webp" width="220" alt="Coral colour theme"/><br/><sub><b>Coral theme</b></sub></td>
+    <td align="center"><img src="docs/screenshots/widgets.webp" width="220" alt="Home-screen widgets page"/><br/><sub><b>Widgets</b></sub></td>
     <td align="center"><img src="docs/screenshots/month-dark.webp" width="220" alt="Month view in dark mode"/><br/><sub><b>Dark mode</b></sub></td>
-    <td align="center"><img src="docs/screenshots/day-dark.webp" width="220" alt="Day view in dark mode"/><br/><sub><b>Day, dark</b></sub></td>
   </tr>
 </table>
 
@@ -113,25 +113,26 @@ If `keystore.properties` is missing, the release build is produced unsigned. R8 
 
 ## 🏗️ Project structure
 
+Code is grouped by feature:
+
 ```
 app/src/main/java/app/expressivecalendar/
-├── MainActivity.kt
-├── data/
-│   ├── CalendarRepository.kt   # CalendarContract reads and writes
-│   ├── HolidayRepository.kt    # Nager.Date fetch + on-disk cache
-│   └── Settings.kt             # DataStore-backed preferences
-├── ui/
-│   ├── CalendarApp.kt          # App scaffold and navigation
-│   ├── CalendarViewModel.kt
-│   ├── CalendarDock.kt         # Floating glass dock
-│   ├── Glass.kt                # Frosted glass backdrop
-│   ├── Components.kt
-│   ├── screens/                # Month, Agenda, Day, Settings, Permission
-│   ├── sheets/                 # Event editor and detail sheets
-│   └── theme/                  # Palettes, typography, MaterialExpressiveTheme
-└── widget/
-    └── MonthWidgetProvider.kt  # Home screen month widget
+├── data/        # Calendar provider, holidays, .ics backup, settings
+├── notify/      # Reminder notifications
+├── widget/      # Home-screen widgets (shared helpers in WidgetKit.kt)
+└── ui/
+    ├── designsystem/   # Theme, palettes, glass and press effects
+    ├── shell/          # App scaffold, dock, top bar
+    ├── calendar/       # Month, Week, Day, Agenda and shared timeline maths
+    ├── event/          # Event detail and editor sheets
+    └── settings/       # Settings and its sub-pages
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full layout, where new code should go, and how to run the checks.
+
+## 🤝 Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get set up. Every pull request is checked by CI (ktlint, unit tests and a debug build).
 
 ## 🧰 Tech stack
 
