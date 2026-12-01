@@ -63,11 +63,11 @@ import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.data.holidays.Holiday
 import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.settings.WeekStart
-import app.expressivecalendar.ui.calendar.day.layoutLanes
-import app.expressivecalendar.ui.calendar.month.RoundNavButton
+import app.expressivecalendar.ui.calendar.RoundNavButton
+import app.expressivecalendar.ui.calendar.timeline.layoutLanes
 import app.expressivecalendar.ui.designsystem.elasticClickable
-import app.expressivecalendar.ui.formatTime
-import app.expressivecalendar.ui.is24h
+import app.expressivecalendar.ui.format.formatTime
+import app.expressivecalendar.ui.format.is24h
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -542,51 +542,6 @@ private fun WeekEvent(e: EventInstance, showTitle: Boolean, modifier: Modifier, 
                 overflow = TextOverflow.Clip,
                 modifier = Modifier.padding(start = 5.dp, end = 2.dp, top = 3.dp)
             )
-        }
-    }
-}
-
-/** The Day | Week switch used when the week view lives inside the Day tab. */
-@Composable
-fun DayWeekToggle(isWeek: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    val cs = MaterialTheme.colorScheme
-    val segment = 62.dp
-    val offset by animateDpAsState(
-        if (isWeek) segment else 0.dp,
-        spring(dampingRatio = .7f, stiffness = 600f),
-        label = "dayWeekToggle"
-    )
-    Box(
-        modifier
-            .height(44.dp)
-            .width(segment * 2 + 8.dp)
-            .clip(CircleShape)
-            .background(cs.surfaceContainerHigh)
-            .padding(4.dp)
-    ) {
-        Box(
-            Modifier
-                .offset(x = offset)
-                .width(segment)
-                .fillMaxHeight()
-                .clip(CircleShape)
-                .background(cs.primary)
-        )
-        Row(Modifier.fillMaxSize()) {
-            listOf(false to "Day", true to "Week").forEach { (week, label) ->
-                val on = week == isWeek
-                val fg by animateColorAsState(if (on) cs.onPrimary else cs.onSurfaceVariant, label = "toggleFg")
-                Box(
-                    Modifier
-                        .width(segment)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .elasticClickable { onChange(week) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(label, style = MaterialTheme.typography.labelLargeEmphasized, color = fg)
-                }
-            }
         }
     }
 }

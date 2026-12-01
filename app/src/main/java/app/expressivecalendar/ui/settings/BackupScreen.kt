@@ -327,29 +327,6 @@ private fun FoundTile(name: String, events: List<IcsEvent>) {
 }
 
 @Composable
-internal fun PillButton(text: String, icon: ImageVector?, primary: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val bg = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
-    val fg = if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .alpha(if (enabled) 1f else .45f)
-            .clip(CircleShape)
-            .background(bg, CircleShape)
-            .luminousElasticClickable(enabled = enabled, shape = CircleShape, maxStretchPercent = .03f, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        if (icon != null) {
-            Icon(icon, null, Modifier.size(20.dp), tint = fg)
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(text, style = MaterialTheme.typography.labelLargeEmphasized, color = fg)
-    }
-}
-
-@Composable
 private fun OutcomeLine(outcome: Outcome?) {
     AnimatedVisibility(outcome != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
         val o = outcome ?: return@AnimatedVisibility

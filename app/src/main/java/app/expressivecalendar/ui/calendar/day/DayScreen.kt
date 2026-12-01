@@ -55,11 +55,12 @@ import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.data.holidays.Holiday
 import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.settings.WeekStart
-import app.expressivecalendar.ui.calendar.month.RoundNavButton
+import app.expressivecalendar.ui.calendar.RoundNavButton
+import app.expressivecalendar.ui.calendar.timeline.layoutLanes
 import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.designsystem.luminousElasticClickable
-import app.expressivecalendar.ui.formatTime
-import app.expressivecalendar.ui.is24h
+import app.expressivecalendar.ui.format.formatTime
+import app.expressivecalendar.ui.format.is24h
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -396,35 +397,4 @@ private fun TimelineEvent(e: EventInstance, h24: Boolean, modifier: Modifier, on
             maxLines = 1
         )
     }
-}
-
-/** Greedy column assignment for overlapping events. Returns (event, lane, laneCountInCluster). */
-internal fun layoutLanes(events: List<EventInstance>, day: LocalDate): List<Triple<EventInstance, Int, Int>> {
-    fun s(e: EventInstance) = if (e.start.toLocalDate() < day) day.atStartOfDay() else e.start
-    fun en(e: EventInstance) = maxOf(if (e.end.toLocalDate() > day) day.plusDays(1).atStartOfDay() else e.end, s(e).plusMinutes(20))
-    val sorted = events.sortedWith(compareBy({ s(it) }, { en(it) }))
-    val out = mutableListOf<Triple<EventInstance, Int, Int>>()
-    var cluster = mutableListOf<Pair<EventInstance, Int>>()
-    val laneEnds = mutableListOf<LocalDateTime>()
-    var clusterEnd: LocalDateTime? = null
-    fun flush() {
-        val n = (cluster.maxOfOrNull { it.second } ?: -1) + 1
-        cluster.forEach { out += Triple(it.first, it.second, n) }
-        cluster = mutableListOf()
-        laneEnds.clear()
-    }
-    for (e in sorted) {
-        if (clusterEnd != null && s(e) >= clusterEnd) flush()
-        var lane = laneEnds.indexOfFirst { it <= s(e) }
-        if (lane == -1) {
-            laneEnds += en(e)
-            lane = laneEnds.lastIndex
-        } else {
-            laneEnds[lane] = en(e)
-        }
-        cluster += e to lane
-        clusterEnd = if (clusterEnd == null || en(e) > clusterEnd) en(e) else clusterEnd
-    }
-    flush()
-    return out
 }

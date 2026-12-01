@@ -51,14 +51,10 @@ import app.expressivecalendar.data.holidays.Holiday
 import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.holidays.countryName
 import app.expressivecalendar.data.holidays.flagEmoji
-import app.expressivecalendar.ui.SettingIcon
-import app.expressivecalendar.ui.SheetHeaderButton
 import app.expressivecalendar.ui.designsystem.luminousElasticClickable
-import app.expressivecalendar.ui.formatLongDate
-import app.expressivecalendar.ui.formatRange
-import app.expressivecalendar.ui.is24h
-
-val SheetShape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+import app.expressivecalendar.ui.format.formatLongDate
+import app.expressivecalendar.ui.format.formatRange
+import app.expressivecalendar.ui.format.is24h
 
 @Composable
 fun EventDetailSheet(event: EventInstance, calendar: DeviceCalendar?, onDismiss: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {

@@ -46,8 +46,8 @@ import androidx.compose.ui.unit.dp
 import app.expressivecalendar.data.settings.CalendarView
 import app.expressivecalendar.ui.designsystem.blueGlow
 import app.expressivecalendar.ui.designsystem.glass
+import app.expressivecalendar.ui.designsystem.isAppDark
 import app.expressivecalendar.ui.designsystem.luminousElasticClickable
-import app.expressivecalendar.ui.isAppDark
 
 enum class Tab(val label: String, val icon: ImageVector, val view: CalendarView) {
     MONTH("Month", Icons.Outlined.CalendarMonth, CalendarView.MONTH),

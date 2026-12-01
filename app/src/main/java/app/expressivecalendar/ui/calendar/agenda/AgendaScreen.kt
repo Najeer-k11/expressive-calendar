@@ -29,9 +29,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.data.holidays.Holiday
-import app.expressivecalendar.ui.EmptyDayCard
-import app.expressivecalendar.ui.EventTile
-import app.expressivecalendar.ui.HolidayTile
+import app.expressivecalendar.ui.calendar.EmptyDayCard
+import app.expressivecalendar.ui.calendar.EventTile
+import app.expressivecalendar.ui.calendar.HolidayTile
 import app.expressivecalendar.ui.designsystem.elasticClickable
 import java.time.LocalDate
 import java.time.YearMonth

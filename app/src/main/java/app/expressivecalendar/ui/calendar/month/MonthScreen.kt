@@ -61,13 +61,14 @@ import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.data.holidays.Holiday
 import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.settings.WeekStart
-import app.expressivecalendar.ui.EmptyDayCard
-import app.expressivecalendar.ui.EventTile
-import app.expressivecalendar.ui.HolidayTile
+import app.expressivecalendar.ui.calendar.EmptyDayCard
+import app.expressivecalendar.ui.calendar.EventTile
+import app.expressivecalendar.ui.calendar.HolidayTile
+import app.expressivecalendar.ui.calendar.RoundNavButton
 import app.expressivecalendar.ui.designsystem.elasticClickable
-import app.expressivecalendar.ui.formatLongDate
-import app.expressivecalendar.ui.isAppDark
-import app.expressivecalendar.ui.relativeDayLabel
+import app.expressivecalendar.ui.designsystem.isAppDark
+import app.expressivecalendar.ui.format.formatLongDate
+import app.expressivecalendar.ui.format.relativeDayLabel
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -136,7 +137,7 @@ fun MonthScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(32.dp))
                     .background(
-                        if (app.expressivecalendar.ui.isAppDark()) {
+                        if (app.expressivecalendar.ui.designsystem.isAppDark()) {
                             MaterialTheme.colorScheme.surfaceContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerLow
@@ -235,20 +236,6 @@ private fun MonthHeader(month: YearMonth, onPrev: () -> Unit, onNext: () -> Unit
         RoundNavButton(Icons.Rounded.ChevronLeft, "Previous month", onPrev)
         Spacer(Modifier.width(8.dp))
         RoundNavButton(Icons.Rounded.ChevronRight, "Next month", onNext)
-    }
-}
-
-@Composable
-fun RoundNavButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .elasticClickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, label, tint = MaterialTheme.colorScheme.onPrimaryContainer)
     }
 }
 

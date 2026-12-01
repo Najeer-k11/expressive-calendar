@@ -73,7 +73,6 @@ import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-private val RowShape = RoundedCornerShape(20.dp)
 private val BadgeTapShape = RoundedCornerShape(18.dp)
 
 /** Badge shapes for chosen countries, cycled so a row of them reads as a playful set. */
@@ -299,66 +298,5 @@ private fun CountryBadge(code: String, label: String, shape: Shape, removable: B
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
         )
-    }
-}
-
-/** A selectable text row with a spring-in cookie check; shared by Countries and Backup. */
-@Composable
-internal fun SelectRow(leading: @Composable () -> Unit, title: String, subtitle: String?, selected: Boolean, onClick: () -> Unit) {
-    val bg by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .09f) else Color.Transparent,
-        tween(220),
-        label = "rowBg"
-    )
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RowShape)
-            .background(bg, RowShape)
-            .luminousElasticClickable(shape = RowShape, maxStretchPercent = .02f, maxTranslateDp = 1.dp, onClick = onClick)
-            .semantics(mergeDescendants = true) {
-                this.selected = selected
-                role = Role.Checkbox
-            }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { leading() }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                title,
-                style = if (selected) MaterialTheme.typography.titleMediumEmphasized else MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        SelectMark(selected)
-    }
-}
-
-/** Unselected: a quiet ring. Selected: a cookie that springs up and spins, like the palette swatches. */
-@Composable
-private fun SelectMark(selected: Boolean) {
-    val scale by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = .45f, stiffness = 380f), label = "markScale")
-    val turn by animateFloatAsState(if (selected) 0f else -60f, spring(dampingRatio = .6f, stiffness = 220f), label = "markTurn")
-    Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(24.dp).border(2.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape))
-        Box(
-            Modifier
-                .size(32.dp)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    rotationZ = turn
-                }
-                .clip(MaterialShapes.Cookie9Sided.toShape())
-                .background(MaterialTheme.colorScheme.primary),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Rounded.Check, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimary)
-        }
     }
 }

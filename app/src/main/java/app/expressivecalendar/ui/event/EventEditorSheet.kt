@@ -65,13 +65,10 @@ import app.expressivecalendar.data.calendar.EventDraft
 import app.expressivecalendar.data.calendar.Repeat
 import app.expressivecalendar.data.settings.REMINDER_CHOICES
 import app.expressivecalendar.data.settings.reminderLabel
-import app.expressivecalendar.ui.ChoicePickerDialog
-import app.expressivecalendar.ui.SettingIcon
-import app.expressivecalendar.ui.SheetHeaderButton
 import app.expressivecalendar.ui.designsystem.elasticClickable
-import app.expressivecalendar.ui.formatShortDate
-import app.expressivecalendar.ui.formatTime
-import app.expressivecalendar.ui.is24h
+import app.expressivecalendar.ui.format.formatShortDate
+import app.expressivecalendar.ui.format.formatTime
+import app.expressivecalendar.ui.format.is24h
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate

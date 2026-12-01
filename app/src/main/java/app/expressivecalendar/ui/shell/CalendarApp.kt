@@ -65,10 +65,10 @@ import app.expressivecalendar.data.calendar.EventDraft
 import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.data.holidays.Holiday
 import app.expressivecalendar.ui.CalendarViewModel
+import app.expressivecalendar.ui.calendar.DayWeekToggle
 import app.expressivecalendar.ui.calendar.agenda.AgendaScreen
 import app.expressivecalendar.ui.calendar.day.DayScreen
 import app.expressivecalendar.ui.calendar.month.MonthScreen
-import app.expressivecalendar.ui.calendar.week.DayWeekToggle
 import app.expressivecalendar.ui.calendar.week.WeekScreen
 import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.designsystem.luminousElasticClickable

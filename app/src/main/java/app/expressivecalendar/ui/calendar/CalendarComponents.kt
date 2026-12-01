@@ -1,21 +1,45 @@
-package app.expressivecalendar.ui
+package app.expressivecalendar.ui.calendar
 
 import android.text.format.DateFormat
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +47,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.AlertDialog
@@ -34,180 +59,70 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.data.holidays.Holiday
 import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.holidays.countryName
+import app.expressivecalendar.data.settings.WeekStart
+import app.expressivecalendar.ui.calendar.EmptyDayCard
+import app.expressivecalendar.ui.calendar.EventTile
+import app.expressivecalendar.ui.calendar.HolidayTile
+import app.expressivecalendar.ui.calendar.RoundNavButton
+import app.expressivecalendar.ui.designsystem.elasticClickable
+import app.expressivecalendar.ui.designsystem.isAppDark
+import app.expressivecalendar.ui.designsystem.luminanceIsDark
 import app.expressivecalendar.ui.designsystem.luminousElasticClickable
+import app.expressivecalendar.ui.event.SheetHeaderButton
+import app.expressivecalendar.ui.format.eventTimeLabel
+import app.expressivecalendar.ui.format.formatLongDate
+import app.expressivecalendar.ui.format.formatTime
+import app.expressivecalendar.ui.format.is24h
+import app.expressivecalendar.ui.format.relativeDayLabel
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
+import java.time.temporal.WeekFields
 import java.util.Locale
-
-// ---------------------------------------------------------------------------------------------
-// Formatting
-// ---------------------------------------------------------------------------------------------
-
-@Composable
-fun is24h(): Boolean = DateFormat.is24HourFormat(LocalContext.current)
-
-fun formatTime(t: LocalTime, h24: Boolean): String =
-    t.format(DateTimeFormatter.ofPattern(if (h24) "HH:mm" else "h:mm a", Locale.getDefault()))
-
-fun formatShortDate(d: LocalDate): String = d.format(DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault()))
-
-fun formatLongDate(d: LocalDate): String = d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault()))
-
-fun relativeDayLabel(d: LocalDate, today: LocalDate = LocalDate.now()): String = when (d) {
-    today -> "Today"
-    today.plusDays(1) -> "Tomorrow"
-    today.minusDays(1) -> "Yesterday"
-    else -> d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
-}
-
-fun eventTimeLabel(e: EventInstance, day: LocalDate, h24: Boolean): String {
-    if (e.allDay) {
-        return if (e.firstDay == e.lastDay) {
-            "All day"
-        } else {
-            "All day · day ${day.toEpochDay() - e.firstDay.toEpochDay() + 1} of ${e.lastDay.toEpochDay() - e.firstDay.toEpochDay() + 1}"
-        }
-    }
-    val startsToday = e.start.toLocalDate() == day
-    val endsToday = e.end.toLocalDate() == day || (e.end.toLocalTime() == LocalTime.MIDNIGHT && e.end.toLocalDate() == day.plusDays(1))
-    return when {
-        startsToday && endsToday -> "${formatTime(e.start.toLocalTime(), h24)} – ${formatTime(e.end.toLocalTime(), h24)}"
-        startsToday -> "From ${formatTime(e.start.toLocalTime(), h24)}"
-        endsToday -> "Until ${formatTime(e.end.toLocalTime(), h24)}"
-        else -> "All day"
-    }
-}
-
-fun formatRange(start: LocalDateTime, end: LocalDateTime, allDay: Boolean, h24: Boolean): String {
-    return if (allDay) {
-        val last = if (end > start) end.minusNanos(1).toLocalDate() else start.toLocalDate()
-        if (last == start.toLocalDate()) {
-            formatLongDate(start.toLocalDate())
-        } else {
-            "${formatShortDate(start.toLocalDate())} – ${formatShortDate(last)}"
-        }
-    } else if (start.toLocalDate() == end.toLocalDate()) {
-        "${formatLongDate(start.toLocalDate())}\n${formatTime(start.toLocalTime(), h24)} – ${formatTime(end.toLocalTime(), h24)}"
-    } else {
-        "${formatShortDate(start.toLocalDate())}, ${formatTime(start.toLocalTime(), h24)} – " +
-            "${formatShortDate(end.toLocalDate())}, ${formatTime(end.toLocalTime(), h24)}"
-    }
-}
-
-// ---------------------------------------------------------------------------------------------
-// Sheet header and settings-style rows (ported from Expressive Clock)
-// ---------------------------------------------------------------------------------------------
-
-@Composable
-fun SheetHeaderButton(text: String, primary: Boolean, onClick: () -> Unit, icon: ImageVector? = null, enabled: Boolean = true) {
-    Row(
-        modifier = Modifier
-            .height(46.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(
-                when {
-                    !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = .10f)
-                    primary -> MaterialTheme.colorScheme.primary
-                    else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = .70f)
-                }
-            )
-            .luminousElasticClickable(enabled = enabled, shape = RoundedCornerShape(18.dp), onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        val fg = when {
-            !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
-            primary -> MaterialTheme.colorScheme.onPrimary
-            else -> MaterialTheme.colorScheme.onPrimaryContainer
-        }
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-        }
-        Text(text, style = MaterialTheme.typography.labelLargeEmphasized, color = fg)
-    }
-}
-
-@Composable
-fun SettingIcon(icon: ImageVector, tint: Color? = null) {
-    val dark = MaterialTheme.colorScheme.surface.luminanceIsDark()
-    Box(
-        modifier = Modifier
-            .size(46.dp)
-            .clip(RoundedCornerShape(15.dp))
-            .background(
-                tint?.copy(alpha = if (dark) .9f else .22f)
-                    ?: if (dark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
-            ),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = when {
-                tint != null && dark -> Color.White
-                tint != null -> tint
-                dark -> MaterialTheme.colorScheme.onPrimary
-                else -> MaterialTheme.colorScheme.onPrimaryContainer
-            },
-            modifier = Modifier.size(23.dp)
-        )
-    }
-}
-
-@Composable
-fun <T> ChoicePickerDialog(title: String, value: T, options: List<T>, label: (T) -> String, onDismiss: () -> Unit, onSelect: (T) -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                options.forEach { option ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable(onClick = { onSelect(option) })
-                            .padding(horizontal = 8.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(selected = option == value, onClick = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(label(option), style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-        }
-    )
-}
-
-// ---------------------------------------------------------------------------------------------
-// Calendar tiles
-// ---------------------------------------------------------------------------------------------
-
-private val TileShape = RoundedCornerShape(24.dp)
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 /** An event as a tonal tile, the calendar's equivalent of the clock's alarm tile. */
+private val TileShape = RoundedCornerShape(24.dp)
+
 @Composable
 fun EventTile(event: EventInstance, day: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val h24 = is24h()
@@ -230,7 +145,7 @@ fun EventTile(event: EventInstance, day: LocalDate, onClick: () -> Unit, modifie
             .border(1.25.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .35f), TileShape)
             .luminousElasticClickable(shape = TileShape, maxStretchPercent = .03f, maxTranslateDp = 1.2.dp, onClick = onClick)
             .padding(start = 14.dp, end = 18.dp, top = 14.dp, bottom = 14.dp)
-            .then(if (past) Modifier.alphaFade(.6f) else Modifier),
+            .then(if (past) Modifier.alpha(.6f) else Modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -342,13 +257,60 @@ fun EmptyDayCard(text: String, actionLabel: String, onAction: () -> Unit) {
 }
 
 @Composable
-fun AccentBar(color: Color, modifier: Modifier = Modifier) {
-    Box(modifier.width(4.dp).fillMaxHeight().clip(CircleShape).background(color))
+fun RoundNavButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .elasticClickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, label, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+    }
 }
 
-fun Color.luminanceIsDark(): Boolean = (0.299f * red + 0.587f * green + 0.114f * blue) < 0.5f
-
-fun Modifier.alphaFade(alpha: Float): Modifier = this.alpha(alpha)
-
+/** The Day | Week switch used when the week view lives inside the Day tab. */
 @Composable
-fun isAppDark(): Boolean = MaterialTheme.colorScheme.surface.luminanceIsDark()
+fun DayWeekToggle(isWeek: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val segment = 62.dp
+    val offset by animateDpAsState(
+        if (isWeek) segment else 0.dp,
+        spring(dampingRatio = .7f, stiffness = 600f),
+        label = "dayWeekToggle"
+    )
+    Box(
+        modifier
+            .height(44.dp)
+            .width(segment * 2 + 8.dp)
+            .clip(CircleShape)
+            .background(cs.surfaceContainerHigh)
+            .padding(4.dp)
+    ) {
+        Box(
+            Modifier
+                .offset(x = offset)
+                .width(segment)
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .background(cs.primary)
+        )
+        Row(Modifier.fillMaxSize()) {
+            listOf(false to "Day", true to "Week").forEach { (week, label) ->
+                val on = week == isWeek
+                val fg by animateColorAsState(if (on) cs.onPrimary else cs.onSurfaceVariant, label = "toggleFg")
+                Box(
+                    Modifier
+                        .width(segment)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .elasticClickable { onChange(week) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(label, style = MaterialTheme.typography.labelLargeEmphasized, color = fg)
+                }
+            }
+        }
+    }
+}

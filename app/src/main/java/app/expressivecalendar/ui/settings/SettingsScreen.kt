@@ -374,15 +374,6 @@ private fun SettingsHome(
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-internal fun Section(title: String) {
-    Row(Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLargeEmphasized, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.width(14.dp))
-        Box(Modifier.weight(1f).height(2.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = .18f)))
-    }
-}
-
-@Composable
 private fun Label(text: String) {
     Text(
         text,
@@ -618,7 +609,7 @@ private fun ToggleLine(title: String, subtitle: String?, checked: Boolean, onCha
     Row(
         Modifier
             .fillMaxWidth()
-            .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) { onChange(!checked) }
+            .luminousElasticClickable(shape = SettingsRowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) { onChange(!checked) }
             .semantics(mergeDescendants = true) { role = Role.Switch }
             .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -649,7 +640,7 @@ private fun ValueLine(title: String, value: String, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp, onClick = onClick)
+            .luminousElasticClickable(shape = SettingsRowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp, onClick = onClick)
             .padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -664,8 +655,6 @@ private fun ValueLine(title: String, value: String, onClick: () -> Unit) {
     }
 }
 
-private val RowShape = RoundedCornerShape(20.dp)
-
 /** Version line that unfolds into the credits in place, instead of a dialog. */
 @Composable
 private fun AboutBlock() {
@@ -675,7 +664,7 @@ private fun AboutBlock() {
     Row(
         Modifier
             .fillMaxWidth()
-            .luminousElasticClickable(shape = RowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) { open = !open }
+            .luminousElasticClickable(shape = SettingsRowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) { open = !open }
             .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
