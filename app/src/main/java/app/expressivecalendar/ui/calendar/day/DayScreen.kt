@@ -38,7 +38,6 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -57,10 +56,14 @@ import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.settings.WeekStart
 import app.expressivecalendar.ui.calendar.RoundNavButton
 import app.expressivecalendar.ui.calendar.timeline.layoutLanes
+import app.expressivecalendar.ui.calendar.timeline.minutesOn
+import app.expressivecalendar.ui.calendar.timeline.rememberCurrentTime
+import app.expressivecalendar.ui.calendar.timeline.timeAtOffset
 import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 import app.expressivecalendar.ui.format.formatTime
 import app.expressivecalendar.ui.format.is24h
+import app.expressivecalendar.util.startOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -68,7 +71,6 @@ import java.time.YearMonth
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -158,7 +160,7 @@ private fun WeekStrip(
     onSelect: (LocalDate) -> Unit
 ) {
     val first = weekStart.firstDay()
-    val start = selected.minusDays(((selected.dayOfWeek.value - first.value + 7) % 7).toLong())
+    val start = selected.startOfWeek(first)
     val today = LocalDate.now()
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -276,8 +278,7 @@ private fun DayPage(
                     .height(HOUR_HEIGHT * 24 + bottomPadding)
                     .pointerInput(day) {
                         detectTapGestures(onLongPress = { off ->
-                            val minutes = (off.y / HOUR_HEIGHT.toPx() * 60).toInt().coerceIn(0, 23 * 60 + 30)
-                            onNewEventAt(day.atTime(minutes / 60, (minutes % 60) / 30 * 30))
+                            onNewEventAt(timeAtOffset(day, off.y, HOUR_HEIGHT.toPx()))
                         })
                     }
             ) {
@@ -303,8 +304,9 @@ private fun DayPage(
                 // Events, laid out in columns where they overlap.
                 val laneWidth = maxWidth - GUTTER - 20.dp
                 layoutLanes(timed, day).forEach { (e, lane, lanes) ->
-                    val startMin = if (e.start.toLocalDate() < day) 0 else e.start.hour * 60 + e.start.minute
-                    val endMin = if (e.end.toLocalDate() > day) 24 * 60 else e.end.hour * 60 + e.end.minute
+                    val span = e.minutesOn(day)
+                    val startMin = span.start
+                    val endMin = span.end
                     val top = HOUR_HEIGHT * (startMin / 60f)
                     val height = (HOUR_HEIGHT * ((endMin - startMin).coerceAtLeast(20) / 60f)) - 2.dp
                     val w = laneWidth / lanes
@@ -321,13 +323,7 @@ private fun DayPage(
 
                 // Now line
                 if (day == LocalDate.now()) {
-                    var now by remember { mutableStateOf(LocalTime.now()) }
-                    LaunchedEffect(Unit) {
-                        while (true) {
-                            delay(30_000)
-                            now = LocalTime.now()
-                        }
-                    }
+                    val now = rememberCurrentTime()
                     val y = HOUR_HEIGHT * ((now.hour * 60 + now.minute) / 60f)
                     Box(
                         Modifier.offset(

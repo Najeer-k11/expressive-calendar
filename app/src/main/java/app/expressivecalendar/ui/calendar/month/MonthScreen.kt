@@ -66,6 +66,7 @@ import app.expressivecalendar.ui.calendar.RoundNavButton
 import app.expressivecalendar.ui.designsystem.isAppDark
 import app.expressivecalendar.ui.format.formatLongDate
 import app.expressivecalendar.ui.format.relativeDayLabel
+import app.expressivecalendar.util.daysIntoWeek
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -267,7 +268,7 @@ private fun MonthGrid(
     onLongPress: (LocalDate) -> Unit
 ) {
     val first = month.atDay(1)
-    val lead = ((first.dayOfWeek.value - firstDay.value) + 7) % 7
+    val lead = first.daysIntoWeek(firstDay)
     val gridStart = first.minusDays(lead.toLong())
     val today = LocalDate.now()
     val weekFields = WeekFields.of(firstDay, 4)

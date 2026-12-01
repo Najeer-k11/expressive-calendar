@@ -10,6 +10,7 @@ import android.widget.RemoteViews
 import app.expressivecalendar.R
 import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.util.startOfWeek
 import app.expressivecalendar.widget.WidgetKit.ellipsize
 import app.expressivecalendar.widget.WidgetKit.setThemedBitmap
 import java.time.LocalDate
@@ -25,7 +26,7 @@ internal class WeekWidgetProvider : AsyncWidgetProvider() {
     override suspend fun build(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
         val today = LocalDate.now()
         val first = WidgetKit.firstDayOfWeek(context)
-        val start = today.minusDays(((today.dayOfWeek.value - first.value + 7) % 7).toLong())
+        val start = today.startOfWeek(first)
         val days = (0..6L).map { start.plusDays(it) }
         val events = WidgetKit.events(context, start, start.plusDays(7))
         val holidays = WidgetKit.holidays(context, start, start.plusDays(7))

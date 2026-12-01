@@ -37,7 +37,6 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -64,9 +63,14 @@ import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.settings.WeekStart
 import app.expressivecalendar.ui.calendar.RoundNavButton
 import app.expressivecalendar.ui.calendar.timeline.layoutLanes
+import app.expressivecalendar.ui.calendar.timeline.minutesOn
+import app.expressivecalendar.ui.calendar.timeline.packIntoRows
+import app.expressivecalendar.ui.calendar.timeline.rememberCurrentTime
+import app.expressivecalendar.ui.calendar.timeline.timeAtOffset
 import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.format.formatTime
 import app.expressivecalendar.ui.format.is24h
+import app.expressivecalendar.util.startOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -74,7 +78,6 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.time.temporal.WeekFields
 import java.util.Locale
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -84,10 +87,6 @@ private val W_HOUR_HEIGHT = 56.dp
 private val W_GUTTER = 40.dp
 private val W_END = 8.dp
 private const val ALL_DAY_MAX = 2
-
-/** First day of the week containing [d], honouring the configured week start. */
-private fun startOfWeek(d: LocalDate, weekStart: WeekStart): LocalDate =
-    d.minusDays(((d.dayOfWeek.value - weekStart.firstDay().value + 7) % 7).toLong())
 
 /**
  * Seven days side by side on one timeline. Swipes a week at a time; the selected date follows the
@@ -106,9 +105,9 @@ fun WeekScreen(
     onNewEventAt: (LocalDateTime) -> Unit,
     contentPadding: PaddingValues
 ) {
-    val base = remember(weekStart) { startOfWeek(LocalDate.now(), weekStart) }
+    val base = remember(weekStart) { LocalDate.now().startOfWeek(weekStart.firstDay()) }
     fun weekOf(page: Int) = base.plusWeeks((page - WEEK_BASE).toLong())
-    fun pageOf(d: LocalDate) = WEEK_BASE + ChronoUnit.WEEKS.between(base, startOfWeek(d, weekStart)).toInt()
+    fun pageOf(d: LocalDate) = WEEK_BASE + ChronoUnit.WEEKS.between(base, d.startOfWeek(weekStart.firstDay())).toInt()
     val pager = rememberPagerState(initialPage = pageOf(selected)) { WEEK_PAGES }
     val scope = rememberCoroutineScope()
     val latestSelected by rememberUpdatedState(selected)
@@ -118,7 +117,7 @@ fun WeekScreen(
             val ws = weekOf(page)
             val current = latestSelected
             if (current < ws || current > ws.plusDays(6)) {
-                onSelect(ws.plusDays(ChronoUnit.DAYS.between(startOfWeek(current, weekStart), current)))
+                onSelect(ws.plusDays(ChronoUnit.DAYS.between(current.startOfWeek(weekStart.firstDay()), current)))
             }
         }
     }
@@ -258,8 +257,7 @@ private fun WeekPage(
                             detectTapGestures(onLongPress = { off ->
                                 val col = ((off.x - gutterPx) / colPx).toInt()
                                 if (col !in 0..6) return@detectTapGestures
-                                val minutes = (off.y / W_HOUR_HEIGHT.toPx() * 60).toInt().coerceIn(0, 23 * 60 + 30)
-                                onNewEventAt(days[col].atTime(minutes / 60, (minutes % 60) / 30 * 30))
+                                onNewEventAt(timeAtOffset(days[col], off.y, W_HOUR_HEIGHT.toPx()))
                             })
                         }
                 )
@@ -310,8 +308,9 @@ private fun WeekPage(
                 // Events, sharing their day column where they overlap.
                 days.forEachIndexed { col, day ->
                     layoutLanes(timed[day].orEmpty(), day).forEach { (e, lane, lanes) ->
-                        val startMin = if (e.start.toLocalDate() < day) 0 else e.start.hour * 60 + e.start.minute
-                        val endMin = if (e.end.toLocalDate() > day) 24 * 60 else e.end.hour * 60 + e.end.minute
+                        val span = e.minutesOn(day)
+                        val startMin = span.start
+                        val endMin = span.end
                         val top = W_HOUR_HEIGHT * (startMin / 60f)
                         val height = (W_HOUR_HEIGHT * ((endMin - startMin).coerceAtLeast(20) / 60f)) - 2.dp
                         val w = colW / lanes
@@ -329,13 +328,7 @@ private fun WeekPage(
 
                 // Now marker: a cookie on today's column, a faint line across the week.
                 if (today in days) {
-                    var now by remember { mutableStateOf(LocalTime.now()) }
-                    LaunchedEffect(Unit) {
-                        while (true) {
-                            delay(30_000)
-                            now = LocalTime.now()
-                        }
-                    }
+                    val now = rememberCurrentTime()
                     val y = W_HOUR_HEIGHT * ((now.hour * 60 + now.minute) / 60f)
                     val i = days.indexOf(today)
                     Box(
@@ -460,13 +453,10 @@ private fun AllDayLanes(
     }.sortedWith(compareBy<Span> { it.start }.thenByDescending { it.end - it.start })
 
     // Greedy packing into rows; whatever doesn't fit is counted per day for a "+n".
-    val rows = List(ALL_DAY_MAX) { mutableListOf<Span>() }
-    val hidden = IntArray(7)
-    spans.forEach { sp ->
-        val row = rows.firstOrNull { r -> r.none { it.start <= sp.end && sp.start <= it.end } }
-        if (row != null) row += sp else for (c in sp.start..sp.end) hidden[c]++
-    }
-    val usedRows = rows.count { it.isNotEmpty() }
+    val packing = packIntoRows(spans, ALL_DAY_MAX, columns = 7, first = { it.start }, last = { it.end })
+    val rows = packing.rows
+    val hidden = packing.hiddenPerColumn
+    val usedRows = packing.usedRows
 
     BoxWithConstraints(modifier) {
         val colW = maxWidth / 7

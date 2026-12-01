@@ -16,6 +16,7 @@ import app.expressivecalendar.data.calendar.CalendarRepository
 import app.expressivecalendar.data.holidays.HolidayKind
 import app.expressivecalendar.data.holidays.HolidayRepository
 import app.expressivecalendar.data.settings.SettingsStore
+import app.expressivecalendar.util.daysIntoWeek
 import app.expressivecalendar.widget.WidgetKit.setThemedBitmap
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -123,7 +124,7 @@ internal class MonthWidgetProvider : AsyncWidgetProvider() {
 
         val gridTop = top + paint.textSize * 1.8f
         val first = d.month.atDay(1)
-        val lead = (first.dayOfWeek.value - d.firstDay.value + 7) % 7
+        val lead = first.daysIntoWeek(d.firstDay)
         // Only the weeks this month touches (4–6 rows), not a fixed six-week grid.
         val rows = (lead + d.month.lengthOfMonth() + 6) / 7
         val cellH = (h - gridTop - pad) / rows
