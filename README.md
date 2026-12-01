@@ -113,25 +113,26 @@ If `keystore.properties` is missing, the release build is produced unsigned. R8 
 
 ## 🏗️ Project structure
 
+Code is grouped by feature:
+
 ```
 app/src/main/java/app/expressivecalendar/
-├── MainActivity.kt
-├── data/
-│   ├── CalendarRepository.kt   # CalendarContract reads and writes
-│   ├── HolidayRepository.kt    # Nager.Date fetch + on-disk cache
-│   └── Settings.kt             # DataStore-backed preferences
-├── ui/
-│   ├── CalendarApp.kt          # App scaffold and navigation
-│   ├── CalendarViewModel.kt
-│   ├── CalendarDock.kt         # Floating glass dock
-│   ├── Glass.kt                # Frosted glass backdrop
-│   ├── Components.kt
-│   ├── screens/                # Month, Agenda, Day, Settings, Permission
-│   ├── sheets/                 # Event editor and detail sheets
-│   └── theme/                  # Palettes, typography, MaterialExpressiveTheme
-└── widget/
-    └── MonthWidgetProvider.kt  # Home screen month widget
+├── data/        # Calendar provider, holidays, .ics backup, settings
+├── notify/      # Reminder notifications
+├── widget/      # Home-screen widgets (shared helpers in WidgetKit.kt)
+└── ui/
+    ├── designsystem/   # Theme, palettes, glass and press effects
+    ├── shell/          # App scaffold, dock, top bar
+    ├── calendar/       # Month, Week, Day, Agenda and shared timeline maths
+    ├── event/          # Event detail and editor sheets
+    └── settings/       # Settings and its sub-pages
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full layout, where new code should go, and how to run the checks.
+
+## 🤝 Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get set up. Every pull request is checked by CI (ktlint, unit tests and a debug build).
 
 ## 🧰 Tech stack
 
