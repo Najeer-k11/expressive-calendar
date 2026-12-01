@@ -19,7 +19,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -39,7 +38,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -65,7 +63,6 @@ import app.expressivecalendar.ui.calendar.EmptyDayCard
 import app.expressivecalendar.ui.calendar.EventTile
 import app.expressivecalendar.ui.calendar.HolidayTile
 import app.expressivecalendar.ui.calendar.RoundNavButton
-import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.designsystem.isAppDark
 import app.expressivecalendar.ui.format.formatLongDate
 import app.expressivecalendar.ui.format.relativeDayLabel

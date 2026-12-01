@@ -59,13 +59,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.expressivecalendar.data.backup.IcsEvent
 import app.expressivecalendar.data.backup.ImportResult
 import app.expressivecalendar.data.calendar.DeviceCalendar
-import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
