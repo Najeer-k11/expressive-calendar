@@ -429,46 +429,4 @@ private fun MainShell(vm: CalendarViewModel) {
 }
 
 @Composable
-private fun TopActions(showToday: Boolean, dayWeek: Boolean?, onDayWeek: (Boolean) -> Unit, onToday: () -> Unit, onSettings: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        AnimatedVisibility(
-            showToday,
-            enter = scaleIn(spring(dampingRatio = .5f, stiffness = 500f)) + fadeIn(),
-            exit = scaleOut() + fadeOut()
-        ) {
-            Row(
-                Modifier
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .luminousElasticClickable(shape = RoundedCornerShape(22.dp), onClick = onToday)
-                    .padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Rounded.Today, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                Spacer(Modifier.width(8.dp))
-                Text("Today", style = MaterialTheme.typography.labelLargeEmphasized, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        AnimatedVisibility(
-            dayWeek != null,
-            enter = scaleIn(spring(dampingRatio = .6f, stiffness = 500f)) + fadeIn(),
-            exit = scaleOut() + fadeOut()
-        ) {
-            DayWeekToggle(isWeek = dayWeek == true, onChange = onDayWeek, modifier = Modifier.padding(end = 8.dp))
-        }
-        Box(
-            Modifier.size(48.dp).clip(CircleShape).elasticClickable(onClick = onSettings),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(Icons.Outlined.Settings, "Settings", tint = MaterialTheme.colorScheme.onSurface)
-        }
-    }
-}
-
-@Composable
 private fun WindowInsets.asPaddingValuesBottom() = with(androidx.compose.ui.platform.LocalDensity.current) { getBottom(this).toDp() }

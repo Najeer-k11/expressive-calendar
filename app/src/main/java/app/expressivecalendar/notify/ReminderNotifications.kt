@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat
 import app.expressivecalendar.MainActivity
 import app.expressivecalendar.R
 import app.expressivecalendar.data.settings.SettingsStore
+import app.expressivecalendar.ui.settings.Label
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
