@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.Public
@@ -65,11 +66,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
 import app.expressivecalendar.BuildConfig
 import app.expressivecalendar.data.calendar.DeviceCalendar
 import app.expressivecalendar.data.settings.REMINDER_CHOICES
@@ -355,6 +358,45 @@ internal fun ValueLine(title: String, value: String, onClick: () -> Unit) {
         )
         Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Row that opens [url] in the browser, with a shaped icon badge like [AboutBlock]'s. */
+@Composable
+internal fun LinkLine(
+    icon: ImageVector,
+    badge: RoundedPolygon,
+    container: Color,
+    onContainer: Color,
+    title: String,
+    subtitle: String,
+    url: String
+) {
+    val uriHandler = LocalUriHandler.current
+    val cs = MaterialTheme.colorScheme
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .luminousElasticClickable(shape = SettingsRowShape, maxStretchPercent = .015f, maxTranslateDp = 1.dp) {
+                // No browser installed (possible on de-Googled phones): nothing to open, so ignore.
+                runCatching { uriHandler.openUri(url) }
+            }
+            .semantics(mergeDescendants = true) { role = Role.Button }
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(40.dp).clip(badge.toShape()).background(container),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, null, Modifier.size(20.dp), tint = onContainer)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = cs.onSurface)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Rounded.OpenInNew, "Opens in browser", Modifier.size(20.dp), tint = cs.primary)
     }
 }
 

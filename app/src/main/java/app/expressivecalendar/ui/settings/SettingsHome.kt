@@ -30,10 +30,13 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
+import app.expressivecalendar.BuildConfig
 import app.expressivecalendar.data.calendar.DeviceCalendar
 import app.expressivecalendar.data.holidays.Country
 import app.expressivecalendar.data.holidays.countryName
@@ -216,6 +220,24 @@ internal fun SettingsHome(
 
             Section("About")
             AboutBlock()
+            LinkLine(
+                icon = Icons.Rounded.Code,
+                badge = MaterialShapes.Cookie7Sided,
+                container = MaterialTheme.colorScheme.secondaryContainer,
+                onContainer = MaterialTheme.colorScheme.onSecondaryContainer,
+                title = "Source code",
+                subtitle = "Open source on GitHub",
+                url = BuildConfig.SOURCE_URL
+            )
+            LinkLine(
+                icon = Icons.Rounded.Favorite,
+                badge = MaterialShapes.Sunny,
+                container = MaterialTheme.colorScheme.tertiaryContainer,
+                onContainer = MaterialTheme.colorScheme.onTertiaryContainer,
+                title = "Support development",
+                subtitle = "Optional",
+                url = BuildConfig.DONATE_URL
+            )
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             Spacer(Modifier.height(24.dp))
         }
