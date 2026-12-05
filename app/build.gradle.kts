@@ -14,8 +14,8 @@ android {
         applicationId = "com.ndev.expressive.calendar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
 
         buildConfigField("String", "SOURCE_URL", "\"https://github.com/Najeer-k11/expressive-calendar\"")
         buildConfigField("String", "DONATE_URL", "\"https://paypal.me/venkatkvn\"")
