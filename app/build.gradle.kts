@@ -119,6 +119,7 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.graphics.shapes)
+    implementation(libs.play.app.update.ktx)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

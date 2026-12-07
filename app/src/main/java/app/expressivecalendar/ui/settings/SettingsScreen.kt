@@ -21,6 +21,7 @@ import app.expressivecalendar.data.backup.ImportResult
 import app.expressivecalendar.data.calendar.DeviceCalendar
 import app.expressivecalendar.data.holidays.Country
 import app.expressivecalendar.data.settings.CalendarSettings
+import app.expressivecalendar.data.update.UpdateState
 
 /**
  * Settings, laid out around a live preview: the mini month at the top re-renders with the chosen
@@ -32,6 +33,10 @@ fun SettingsScreen(
     calendars: List<DeviceCalendar>,
     countries: List<Country>,
     holidayStatus: String?,
+    update: UpdateState,
+    onCheckForUpdates: () -> Unit,
+    onStartUpdate: () -> Unit,
+    onRestartToUpdate: () -> Unit,
     notificationsOn: Boolean,
     otherReminderApp: String?,
     onNotificationsChange: (Boolean) -> Unit,
@@ -75,18 +80,29 @@ fun SettingsScreen(
                 onBack = { page = SettingsPage.HOME }
             )
 
+            SettingsPage.CALENDARS -> CalendarsScreen(
+                calendars = calendars,
+                hidden = settings.hiddenCalendarIds,
+                onChange = { ids -> onChange { it.copy(hiddenCalendarIds = ids) } },
+                onBack = { page = SettingsPage.HOME }
+            )
+
             SettingsPage.WIDGETS -> WidgetsScreen(onBack = { page = SettingsPage.HOME })
 
             SettingsPage.HOME -> SettingsHome(
-                settings, calendars, holidayStatus, notificationsOn, otherReminderApp,
+                settings, calendars, holidayStatus, update, notificationsOn, otherReminderApp,
                 onNotificationsChange, onChange, onRefreshHolidays,
                 onOpenCountries = { page = SettingsPage.COUNTRIES },
                 onOpenBackup = { page = SettingsPage.BACKUP },
                 onOpenWidgets = { page = SettingsPage.WIDGETS },
+                onOpenCalendars = { page = SettingsPage.CALENDARS },
+                onCheckForUpdates = onCheckForUpdates,
+                onStartUpdate = onStartUpdate,
+                onRestartToUpdate = onRestartToUpdate,
                 onBack = onBack
             )
         }
     }
 }
 
-private enum class SettingsPage { HOME, COUNTRIES, BACKUP, WIDGETS }
+private enum class SettingsPage { HOME, COUNTRIES, CALENDARS, BACKUP, WIDGETS }

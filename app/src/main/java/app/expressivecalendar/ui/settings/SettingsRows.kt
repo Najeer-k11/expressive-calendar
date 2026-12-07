@@ -190,51 +190,6 @@ internal fun ReminderStrip(value: Int, onSelect: (Int) -> Unit) {
     }
 }
 
-/** Every calendar on the phone as a chip in its own colour; tap to show or hide it. */
-@Composable
-internal fun CalendarChips(calendars: List<DeviceCalendar>, hidden: Set<Long>, onToggle: (Long, Boolean) -> Unit) {
-    if (calendars.isEmpty()) {
-        Text(
-            "No calendars on this phone yet. Add an account in system settings, or create one when you add your first event.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        return
-    }
-    // Account headings only help when an account holds several calendars.
-    val byAccount = calendars.groupBy { it.account.ifBlank { "Phone" } }
-        .let { groups -> if (groups.size > 1 && groups.values.any { it.size > 1 }) groups else mapOf("" to calendars) }
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        byAccount.forEach { (account, list) ->
-            if (account.isNotEmpty()) {
-                Text(account, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                list.forEach { c ->
-                    val shown = c.id !in hidden
-                    val accent = Color(c.color)
-                    FilterChip(
-                        selected = shown,
-                        onClick = { onToggle(c.id, !shown) },
-                        label = { Text(c.name, style = MaterialTheme.typography.labelLargeEmphasized) },
-                        leadingIcon = {
-                            Box(
-                                Modifier.size(20.dp).clip(if (shown) MaterialShapes.Cookie4Sided.toShape() else CircleShape)
-                                    .background(if (shown) accent else accent.copy(alpha = .35f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (shown) Icon(Icons.Rounded.Check, null, Modifier.size(14.dp), tint = Color.White)
-                            }
-                        },
-                        shape = CircleShape,
-                        modifier = Modifier.height(40.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
 /** Refresh is the main action; the arrow half opens the related country options. */
 @Composable
 internal fun HolidayRefreshLine(
@@ -431,8 +386,8 @@ internal fun AboutBlock() {
             "A Material 3 Expressive calendar. Events are read from and saved to the calendars " +
                 "on your phone, so they sync with your accounts.\n\n" +
                 "Holidays: Nager.Date (date.nager.at), with Google public holiday calendars as a fallback.\n\n" +
-                "Visual design system adapted from Expressive Clock by Samuel Beckman, itself based on " +
-                "Material Clock by Rayane Bouafia (MIT). Google Sans Flex is licensed under the SIL OFL 1.1.",
+                "Visual design system adapted from Rayane Bouafia's Expressive Clock (MIT). " +
+                "Google Sans Flex is licensed under the SIL OFL 1.1.",
             style = MaterialTheme.typography.bodyMedium,
             color = cs.onSurfaceVariant,
             modifier = Modifier

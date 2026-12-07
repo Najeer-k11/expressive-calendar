@@ -3,6 +3,8 @@ package app.expressivecalendar.ui
 import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,6 +23,8 @@ import app.expressivecalendar.data.holidays.mergeHolidays
 import app.expressivecalendar.data.settings.CalendarSettings
 import app.expressivecalendar.data.settings.CalendarView
 import app.expressivecalendar.data.settings.SettingsStore
+import app.expressivecalendar.data.update.PlayUpdates
+import app.expressivecalendar.data.update.UpdateState
 import app.expressivecalendar.notify.ReminderNotifications
 import app.expressivecalendar.widget.WidgetKit
 import java.time.LocalDate
@@ -84,6 +88,11 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
     /** Human-readable problem with holiday loading, or null when fine. */
     val holidayStatus = _holidayStatus.asStateFlow()
 
+    private val playUpdates = PlayUpdates(app)
+
+    /** Google Play in-app update progress for this app. */
+    val update: StateFlow<UpdateState> = playUpdates.state
+
     private val window = combine(_visibleMonth, _selectedDate) { month, sel ->
         val today = LocalDate.now()
         val from = minOf(month.minusMonths(1).atDay(1), sel.minusDays(7), today.minusDays(1))
@@ -143,6 +152,24 @@ class CalendarViewModel(app: Application) : AndroidViewModel(app) {
             settingsStore.settings.first()
             _settingsLoaded.value = true
         }
+        checkForUpdates(manual = false)
+    }
+
+    /** Asks Google Play for a newer version. Automatic checks stay quiet if Play isn't there. */
+    fun checkForUpdates(manual: Boolean = true) {
+        viewModelScope.launch { playUpdates.check(manual) }
+    }
+
+    fun startUpdate(launcher: ActivityResultLauncher<IntentSenderRequest>) {
+        viewModelScope.launch { playUpdates.start(launcher) }
+    }
+
+    fun restartToUpdate() {
+        viewModelScope.launch { playUpdates.restart() }
+    }
+
+    override fun onCleared() {
+        playUpdates.close()
     }
 
     private fun indexByDay(list: List<EventInstance>, w: Window): Map<LocalDate, List<EventInstance>> {

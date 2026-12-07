@@ -36,7 +36,14 @@ import app.expressivecalendar.ui.designsystem.elasticClickable
 import app.expressivecalendar.ui.designsystem.luminousElasticClickable
 
 @Composable
-internal fun TopActions(showToday: Boolean, dayWeek: Boolean?, onDayWeek: (Boolean) -> Unit, onToday: () -> Unit, onSettings: () -> Unit) {
+internal fun TopActions(
+    showToday: Boolean,
+    dayWeek: Boolean?,
+    onDayWeek: (Boolean) -> Unit,
+    onToday: () -> Unit,
+    updateAvailable: Boolean,
+    onSettings: () -> Unit
+) {
     Row(
         Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -72,7 +79,22 @@ internal fun TopActions(showToday: Boolean, dayWeek: Boolean?, onDayWeek: (Boole
             Modifier.size(48.dp).clip(CircleShape).elasticClickable(onClick = onSettings),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Outlined.Settings, "Settings", tint = MaterialTheme.colorScheme.onSurface)
+            Icon(
+                Icons.Outlined.Settings,
+                if (updateAvailable) "Settings, update available" else "Settings",
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+            // Quiet dot on the gear when a newer release is out; details live in Settings → About.
+            if (updateAvailable) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 10.dp, end = 10.dp)
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.error)
+                )
+            }
         }
     }
 }

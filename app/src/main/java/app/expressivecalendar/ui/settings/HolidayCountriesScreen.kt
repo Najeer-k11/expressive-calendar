@@ -107,20 +107,7 @@ fun HolidayCountriesScreen(countries: List<Country>, selected: Set<String>, onCh
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         // Same header as Settings: big emphasized title, quiet action on the right.
-        Row(
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "Countries",
-                style = MaterialTheme.typography.displaySmallEmphasized,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.Check, "Done", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        SettingsHeader("Countries", onBack)
 
         // Live summary of what the calendar will show: one shape badge per country.
         LazyRow(
@@ -144,42 +131,7 @@ fun HolidayCountriesScreen(countries: List<Country>, selected: Set<String>, onCh
 
         Column(Modifier.padding(horizontal = 20.dp)) {
             Section("All countries")
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                    .padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(12.dp))
-                Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) {
-                        Text(
-                            "Search countries",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    BasicTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Search countries" }
-                    )
-                }
-                if (query.isNotEmpty()) {
-                    Box(
-                        Modifier.size(28.dp).clip(CircleShape).elasticClickable { query = "" },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Rounded.Close, "Clear search", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
+            SearchPill(query, { query = it }, "Search countries")
             Spacer(Modifier.height(10.dp))
         }
 
