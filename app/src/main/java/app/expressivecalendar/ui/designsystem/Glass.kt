@@ -185,8 +185,10 @@ fun Modifier.luminousElasticClickable(
     maxStretchPercent: Float = 0.092f,
     maxTranslateDp: Dp = 2.6.dp,
     luminousRadiusScale: Float = 1.0f,
-    onClick: (() -> Unit)? = null,
-    onLongClick: (() -> Unit)? = null
+    onLongClick: (() -> Unit)? = null,
+    // Last, so a trailing lambda is the click handler. It used to sit before onLongClick, which
+    // silently turned `luminousElasticClickable(...) { ... }` into a long-press-only row.
+    onClick: (() -> Unit)? = null
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val isInteractionPressed by interactionSource.collectIsPressedAsState()
