@@ -49,6 +49,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.expressivecalendar.data.calendar.EventDraft
 import app.expressivecalendar.data.calendar.EventInstance
 import app.expressivecalendar.data.holidays.Holiday
+import app.expressivecalendar.data.update.UpdateState
 import app.expressivecalendar.ui.CalendarViewModel
 import app.expressivecalendar.ui.calendar.agenda.AgendaScreen
 import app.expressivecalendar.ui.calendar.day.DayScreen
@@ -124,6 +125,9 @@ private fun MainShell(vm: CalendarViewModel) {
     val month by vm.visibleMonth.collectAsStateWithLifecycle()
     val selected by vm.selectedDate.collectAsStateWithLifecycle()
     val holidayStatus by vm.holidayStatus.collectAsStateWithLifecycle()
+    val update by vm.update.collectAsStateWithLifecycle()
+    // Play's update prompt; the outcome arrives through the install-state listener, not here.
+    val updateLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
     val notificationsAllowed by vm.notificationsAllowed.collectAsStateWithLifecycle()
     val pendingOpen by vm.pendingOpen.collectAsStateWithLifecycle()
     val pendingView by vm.pendingView.collectAsStateWithLifecycle()
@@ -226,6 +230,10 @@ private fun MainShell(vm: CalendarViewModel) {
                 calendars = calendars,
                 countries = vm.countries,
                 holidayStatus = holidayStatus,
+                update = update,
+                onCheckForUpdates = { vm.checkForUpdates() },
+                onStartUpdate = { vm.startUpdate(updateLauncher) },
+                onRestartToUpdate = vm::restartToUpdate,
                 notificationsOn = vm.notificationsEnabled(settings) && notificationsAllowed,
                 otherReminderApp = vm.otherReminderApp,
                 onNotificationsChange = { on ->
@@ -344,6 +352,7 @@ private fun MainShell(vm: CalendarViewModel) {
                     dayWeek = if (tab == Tab.DAY || tab == Tab.WEEK) tab == Tab.WEEK else null,
                     onDayWeek = { week -> tab = if (week) Tab.WEEK else Tab.DAY },
                     onToday = vm::goToToday,
+                    updateAvailable = update == UpdateState.Available || update == UpdateState.Downloaded,
                     onSettings = { showSettings = true }
                 )
             }

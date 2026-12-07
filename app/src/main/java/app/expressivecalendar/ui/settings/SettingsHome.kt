@@ -56,12 +56,14 @@ import app.expressivecalendar.data.settings.CalendarView
 import app.expressivecalendar.data.settings.DarkMode
 import app.expressivecalendar.data.settings.WeekStart
 import app.expressivecalendar.data.settings.reminderLabel
+import app.expressivecalendar.data.update.UpdateState
 
 @Composable
 internal fun SettingsHome(
     settings: CalendarSettings,
     calendars: List<DeviceCalendar>,
     holidayStatus: String?,
+    update: UpdateState,
     notificationsOn: Boolean,
     otherReminderApp: String?,
     onNotificationsChange: (Boolean) -> Unit,
@@ -70,6 +72,10 @@ internal fun SettingsHome(
     onOpenCountries: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenWidgets: () -> Unit,
+    onOpenCalendars: () -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onStartUpdate: () -> Unit,
+    onRestartToUpdate: () -> Unit,
     onBack: () -> Unit
 ) {
     val dark = when (settings.theme.darkMode) {
@@ -80,20 +86,7 @@ internal fun SettingsHome(
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-        Row(
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "Settings",
-                style = MaterialTheme.typography.displaySmallEmphasized,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.Close, "Close settings", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        SettingsHeader("Settings", onBack)
 
         Column(
             Modifier
@@ -177,10 +170,7 @@ internal fun SettingsHome(
 
             Spacer(Modifier.height(8.dp))
             val shown = calendars.count { it.id !in settings.hiddenCalendarIds }
-            LabelWithValue("Calendars", "$shown of ${calendars.size} shown")
-            CalendarChips(calendars, settings.hiddenCalendarIds) { id, show ->
-                onChange { s -> s.copy(hiddenCalendarIds = if (show) s.hiddenCalendarIds - id else s.hiddenCalendarIds + id) }
-            }
+            ValueLine("Calendars", if (calendars.isEmpty()) "None yet" else "$shown of ${calendars.size} shown", onClick = onOpenCalendars)
 
             Section("Holidays")
             ToggleLine(
@@ -220,6 +210,7 @@ internal fun SettingsHome(
 
             Section("About")
             AboutBlock()
+            UpdateLine(update, onCheck = onCheckForUpdates, onStart = onStartUpdate, onRestart = onRestartToUpdate)
             LinkLine(
                 icon = Icons.Rounded.Code,
                 badge = MaterialShapes.Cookie7Sided,

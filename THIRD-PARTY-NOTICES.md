@@ -31,6 +31,13 @@ copyright Tino Hager). No holiday data is stored in this repository.
 
 ---
 
+## README icons
+
+`docs/icons/*.svg` are [Material Symbols](https://github.com/google/material-design-icons)
+(Rounded) by Google, Apache License 2.0, recoloured for the README.
+
+---
+
 ## Libraries (linked, not redistributed here)
 
 All under the Apache License 2.0:
