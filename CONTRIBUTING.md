@@ -13,7 +13,7 @@ Thanks for helping out! Bug reports, ideas and pull requests are all welcome.
 You need a recent Android Studio that supports **AGP 9.2**. Gradle downloads JDK 25 for the build by itself.
 
 ```bash
-git clone https://github.com/Najeer-k11/expressive-calendar.git
+git clone https://github.com/softpixel-in/expressive-calendar.git
 cd expressive-calendar
 ./gradlew installDebug
 ```
