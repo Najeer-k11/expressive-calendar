@@ -28,7 +28,7 @@ Soft morphing shapes, frosted glass, variable type, and your events from the cal
 ## Install
 
 - **Google Play (recommended):** [Expressive Calendar on Google Play](https://play.google.com/store/apps/details?id=com.ndev.expressive.calendar). Updates arrive automatically, and you can also check from *Settings → About → Updates*.
-- **APK:** every version is also attached to [GitHub Releases](https://github.com/Najeer-k11/expressive-calendar/releases). Android won't update a GitHub install from Play (or the other way round) because they're signed differently, so pick one source and stick with it.
+- **APK:** every version is also attached to [GitHub Releases](https://github.com/softpixel-in/expressive-calendar/releases). Android won't update a GitHub install from Play (or the other way round) because they're signed differently, so pick one source and stick with it.
 
 ## Screenshots
 
@@ -101,7 +101,7 @@ There are no analytics, no ads and no trackers.
 ### Build and run
 
 ```bash
-git clone https://github.com/Najeer-k11/expressive-calendar.git
+git clone https://github.com/softpixel-in/expressive-calendar.git
 cd expressive-calendar
 ./gradlew installDebug
 ```
