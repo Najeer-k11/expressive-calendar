@@ -176,5 +176,5 @@ Bundled fonts are under the SIL Open Font License 1.1. See [THIRD-PARTY-NOTICES.
 
 <div align="center">
 <br/>
-<sub>Made with Jetpack Compose</sub>
+<sub>Made with Jetpack Compose by <a href="https://softpixel.in">softpixel</a>, an app and web studio in Hyderabad · <a href="https://softpixel.in/work/expressive-calendar/">Case study</a></sub>
 </div>
